@@ -306,18 +306,44 @@
 .command-bar {
   position: sticky; bottom: 16px; z-index: 5; margin-top: 16px; padding: 14px 16px 12px;
   background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px);
+  transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out), border-color 260ms var(--ease-out);
+}
+/* While it is in use the bar lifts a little, its field gets a soft ring, and the hint slides open. */
+.command-bar:focus-within {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--focus) 35%, var(--border));
+  box-shadow: var(--shadow), 0 12px 32px -12px color-mix(in srgb, var(--focus) 35%, transparent);
 }
 .command-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text-muted); font-size: 0.9rem; }
+.command-head svg { transition: color 260ms var(--ease-out), transform 420ms var(--ease-out); }
+.command-bar:focus-within .command-head svg { color: var(--focus); transform: rotate(90deg) scale(1.15); }
 .command-field { position: relative; }
 .command-field input {
   width: 100%; padding: 12px 16px; font: inherit; color: var(--text);
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-small);
+  transition: border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out), background-color 220ms var(--ease-out);
 }
-.command-field input:focus-visible { outline-offset: 0; border-color: var(--focus); }
-.command-help { margin: 8px 0 0; }
-/* Keep the floating bar slim: the hint appears only while the bar is being used
-   (screen readers still get it, because the input points at it with aria-describedby). */
-.command-bar:not(:focus-within) .command-help { display: none; }
+.command-field input:hover { border-color: color-mix(in srgb, var(--focus) 30%, var(--border)); }
+/* The ring is a box-shadow so it can fade in; the transparent outline still shows in Windows high-contrast mode. */
+.command-field input:focus {
+  outline: 2px solid transparent; outline-offset: 0;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 22%, transparent);
+}
+/* Keep the floating bar slim: the hint is folded away until the bar is used. It folds with a grid row going
+   from 0fr to 1fr, so its height animates smoothly; screen readers still get it through aria-describedby. */
+.command-help {
+  display: grid; grid-template-rows: 0fr; margin: 0; opacity: 0; transform: translateY(-4px);
+  transition: grid-template-rows 280ms var(--ease-out), margin-top 280ms var(--ease-out),
+              opacity 200ms var(--ease-out), transform 280ms var(--ease-out);
+}
+.command-help > span { min-height: 0; overflow: hidden; }
+.command-bar:focus-within .command-help { grid-template-rows: 1fr; margin-top: 8px; opacity: 1; transform: none; transition-delay: 0s, 0s, 60ms, 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .command-bar, .command-head svg, .command-field input, .command-help { transition: none; }
+  .command-bar:focus-within { transform: none; }
+  .command-bar:focus-within .command-head svg { transform: none; }
+}
 .command-list {
   position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); max-height: 280px; overflow: auto;
   margin: 0; padding: 6px; list-style: none;

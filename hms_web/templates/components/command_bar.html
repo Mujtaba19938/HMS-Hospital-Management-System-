@@ -9,7 +9,7 @@
            placeholder="Try /billing, /funnel, /7d or /dark">
     <ul id="command-list" class="command-list" role="listbox" aria-label="Commands" hidden></ul>
   </div>
-  <p id="command-help" class="command-help muted small">Type a word such as <code>billing</code> or <code>stock</code>, or start with <code>/</code> to see every command. Press Enter to go.</p>
+  <p id="command-help" class="command-help muted small"><span>Type a word such as <code>billing</code> or <code>stock</code>, or start with <code>/</code> to see every command. Press Enter to go.</span></p>
   <p id="command-status" class="sr-only" role="status" aria-live="polite"></p>
   {{ commands|json_script:"command-data" }}
 </section>
