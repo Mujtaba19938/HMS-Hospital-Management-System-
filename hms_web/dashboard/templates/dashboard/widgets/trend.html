@@ -1,0 +1,52 @@
+<section class="card widget widget-trend" id="card-trend" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-trend" data-widget="trend" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <header class="widget-head">
+    <div>
+      <h2 class="widget-title" id="title-trend">Activity over time</h2>
+      <p class="widget-sub">Per {{ w.unit }}, next to the {{ w.compare_short }}{% if w.coarsened %} (shown by {{ w.unit }} because the period is long){% endif %}</p>
+    </div>
+    <div class="segmented segmented-small" role="group" aria-label="Show">
+      {% for m in w.metrics %}<button type="button" class="segment{% if forloop.first %} is-active{% endif %}" data-metric="{{ m.key }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{% if m.key == 'visits' %}Visits{% else %}Money received{% endif %}</button>{% endfor %}
+    </div>
+  </header>
+
+  {% if w.empty %}
+    <p class="empty-note">No completed visits or payments in either period.</p>
+  {% else %}
+    {% for m in w.metrics %}
+      <div class="trend-panel" data-panel="{{ m.key }}"{% if not forloop.first %} hidden{% endif %}>
+        <div class="trend-totals">
+          <p class="big-number">{{ m.total_text }}</p>
+          {% if m.change_text %}
+            <span class="trend trend-{{ m.trend }}"><span aria-hidden="true">{% if m.trend == "up" %}&#9650;{% elif m.trend == "down" %}&#9660;{% endif %}</span> {{ m.change_text }}<span class="sr-only"> compared with the {{ w.compare_short }}</span></span>
+          {% endif %}
+          <span class="muted small">{{ m.compare_total_text }} in the {{ w.compare_short }}</span>
+        </div>
+
+        <div class="bars" style="--n: {{ w.count }}" role="img"
+             aria-label="Bar chart of {% if m.key == 'visits' %}completed visits{% else %}money received{% endif %} per {{ w.unit }}. {{ w.summary }}">
+          <div class="bars-axis" aria-hidden="true">{% for tick in m.ticks %}<span style="bottom: {{ tick.pct }}%">{{ tick.text }}</span>{% endfor %}</div>
+          <div class="bars-plot" aria-hidden="true">
+            {% for tick in m.ticks %}<i class="bars-line" style="bottom: {{ tick.pct }}%"></i>{% endfor %}
+            {% for b in m.bars %}
+              <div class="bar-slot" title="{{ b.tooltip }}">
+                <span class="bar" style="height: {{ b.pct }}%"></span>
+                {% if b.cmp_pct %}<span class="bar-compare" style="bottom: {{ b.cmp_pct }}%"></span>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="bars-labels" aria-hidden="true">{% for b in m.bars %}<span>{% if b.show_label %}<em>{{ b.label }}</em>{% endif %}</span>{% endfor %}</div>
+        </div>
+        <p class="legend-line muted small"><span class="swatch swatch-bar" aria-hidden="true"></span>This period <span class="swatch swatch-compare" aria-hidden="true"></span>{{ w.compare_short|capfirst }}, same position</p>
+
+        <div class="sr-only">
+          <table>
+            <caption>{% if m.key == 'visits' %}Completed visits{% else %}Money received{% endif %} per {{ w.unit }}</caption>
+            <thead><tr><th scope="col">{{ w.unit|capfirst }}</th><th scope="col">This period</th><th scope="col">{{ w.compare_short|capfirst }}</th></tr></thead>
+            <tbody>{% for b in m.bars %}<tr><th scope="row">{{ b.title }}</th><td>{{ b.value_text }}</td><td>{{ b.compare_text|default:"no match" }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+</section>

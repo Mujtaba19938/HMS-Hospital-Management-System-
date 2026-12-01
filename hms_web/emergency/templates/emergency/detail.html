@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ case.case_id }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/emergency.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'emergency:case-queue' %}">&larr; Queue</a> &middot; <a href="{% url 'emergency:case-list' %}">All cases</a></p>
+<div class="page-head overview-head">
+  <div>
+    <h1 class="page-title">Case {{ case.case_id }}</h1>
+    <p class="muted"><span class="prio-chip prio-{{ case.priority|slugify }}">{{ case.priority }}</span> <span class="status-chip case-{{ case.status|slugify }}">{{ case.status }}</span>{% if waited %} waiting {{ waited }}{% endif %}</p>
+  </div>
+</div>
+
+<div class="profile-grid">
+  <div class="stack">
+    <section class="card report-block" aria-labelledby="facts-title">
+      <h2 id="facts-title" class="block-title">Details</h2>
+      <dl class="facts">
+        <div><dt>Patient</dt><dd>{% if case.patient %}<a href="{% url 'patients:patient-detail' patient_id=case.patient.patient_id %}">{{ case.patient_name }}</a> ({{ case.patient.patient_id }}){% else %}{{ case.patient_name }} <span class="muted small">(walk-in, not registered)</span>{% endif %}</dd></div>
+        <div><dt>Reported reason</dt><dd>{{ case.reason }}</dd></div>
+        <div><dt>Arrived</dt><dd>{{ case.arrival_time|date:"j M Y, H:i" }}</dd></div>
+        <div><dt>Doctor</dt><dd>{{ case.doctor.name|default:"Not assigned" }}</dd></div>
+        {% if case.transfer_to %}<div><dt>Transferred to</dt><dd>{{ case.transfer_to }}</dd></div>{% endif %}
+      </dl>
+    </section>
+
+    <section class="card report-block" aria-labelledby="hist-title">
+      <h2 id="hist-title" class="block-title">History</h2>
+      {% if case.history %}<ol class="case-history">{% for line in case.history %}<li>{{ line }}</li>{% endfor %}</ol>
+      {% else %}<p class="empty-note">Nothing recorded.</p>{% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    {% if case.status == 'Closed' %}
+      <p class="card report-block case-done">This case is closed. Nothing more can be changed.</p>
+    {% elif not can_treat %}
+      <p class="card report-block muted">Only an Admin or a Doctor can assign a doctor, start treatment, transfer or close a case.</p>
+    {% else %}
+      {% if can_assign %}
+        <section class="card report-block" aria-labelledby="assign-title">
+          <h2 id="assign-title" class="block-title">{% if case.doctor %}Change doctor{% else %}Assign a doctor{% endif %}</h2>
+          {% with f=forms.assign %}
+          <form method="post" action="{% url 'emergency:case-action' case_id=case.case_id action='assign' %}" class="inline-form" novalidate>
+            {% csrf_token %}
+            <div class="field{% if f.doctor.errors %} has-error{% endif %}"><label for="{{ f.doctor.id_for_label }}">{{ f.doctor.label }}</label>{{ f.doctor }}
+              <p class="hint">Only active doctors are listed.</p>
+              {% for e in f.doctor.errors %}<p class="field-error" role="alert">{{ e }}</p>{% endfor %}</div>
+            <button class="button button-primary" type="submit">{% if case.doctor %}Change{% else %}Assign{% endif %}</button>
+          </form>
+          {% endwith %}
+        </section>
+      {% endif %}
+
+      {% if can_start %}
+        <section class="card report-block" aria-labelledby="start-title">
+          <h2 id="start-title" class="block-title">Treatment</h2>
+          <form method="post" action="{% url 'emergency:case-action' case_id=case.case_id action='start' %}">
+            {% csrf_token %}
+            <button class="button button-primary" type="submit">Start treatment</button>
+          </form>
+        </section>
+      {% elif case.status == 'Waiting' %}
+        <p class="card report-block muted small">Assign a doctor before treatment can start.</p>
+      {% endif %}
+
+      {% if can_reprioritize %}
+        <section class="card report-block" aria-labelledby="prio-title">
+          <h2 id="prio-title" class="block-title">Priority</h2>
+          {% with f=forms.priority %}
+          <form method="post" action="{% url 'emergency:case-action' case_id=case.case_id action='priority' %}" class="inline-form" novalidate>
+            {% csrf_token %}
+            <div class="field{% if f.priority.errors %} has-error{% endif %}"><label for="{{ f.priority.id_for_label }}">{{ f.priority.label }}</label>{{ f.priority }}
+              {% for e in f.priority.errors %}<p class="field-error" role="alert">{{ e }}</p>{% endfor %}</div>
+            <button class="button" type="submit">Change priority</button>
+          </form>
+          {% endwith %}
+        </section>
+      {% endif %}
+
+      {% if can_transfer %}
+        <section class="card report-block" aria-labelledby="transfer-title">
+          <h2 id="transfer-title" class="block-title">Transfer</h2>
+          {% with f=forms.transfer %}
+          <form method="post" action="{% url 'emergency:case-action' case_id=case.case_id action='transfer' %}" class="inline-form" novalidate>
+            {% csrf_token %}
+            <div class="field{% if f.destination.errors %} has-error{% endif %}"><label for="{{ f.destination.id_for_label }}">{{ f.destination.label }}</label>{{ f.destination }}
+              <p class="hint">For example a ward or another hospital.</p>
+              {% for e in f.destination.errors %}<p class="field-error" role="alert">{{ e }}</p>{% endfor %}</div>
+            <button class="button" type="submit">Transfer</button>
+          </form>
+          {% endwith %}
+        </section>
+      {% endif %}
+
+      {% if can_close %}
+        <section class="card report-block" aria-labelledby="close-title">
+          <h2 id="close-title" class="block-title">Close the case</h2>
+          {% with f=forms.close %}
+          <form method="post" action="{% url 'emergency:case-action' case_id=case.case_id action='close' %}" class="inline-form" novalidate>
+            {% csrf_token %}
+            <div class="field{% if f.outcome.errors %} has-error{% endif %}"><label for="{{ f.outcome.id_for_label }}">{{ f.outcome.label }}</label>{{ f.outcome }}
+              {% for e in f.outcome.errors %}<p class="field-error" role="alert">{{ e }}</p>{% endfor %}</div>
+            <button class="button button-danger" type="submit">Close case</button>
+          </form>
+          {% endwith %}
+          <p class="hint">A closed case cannot be reopened.</p>
+        </section>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

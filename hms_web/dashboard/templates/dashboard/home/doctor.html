@@ -1,0 +1,75 @@
+{% extends "dashboard/home/base.html" %}
+
+{% block home_actions %}<a class="pill-button" href="{% url 'appointments:appointment-list' %}">All appointments</a><a class="pill-button" href="{% url 'emergency:case-queue' %}">Emergency queue</a>{% endblock %}
+
+{% block home %}
+<dl class="kpis" aria-label="Your day">
+  <div class="kpi card"><dt>Appointments today</dt><dd>{{ today_total }}</dd></div>
+  <div class="kpi card{% if waiting %} is-warning{% endif %}"><dt>Checked in, waiting for you</dt><dd>{{ waiting }}</dd></div>
+  <div class="kpi card"><dt>Still to arrive today</dt><dd>{{ still_to_come }}</dd></div>
+  <div class="kpi card"><dt>Booked, next 7 days</dt><dd>{{ upcoming_total }}</dd></div>
+  <div class="kpi card{% if drafts_total %} is-warning{% endif %}"><dt>Visit records to finish</dt><dd>{{ drafts_total }}</dd></div>
+  <div class="kpi card{% if my_cases %} is-bad{% endif %}"><dt>Your emergency cases</dt><dd>{{ my_cases|length }}</dd></div>
+</dl>
+
+<div class="home-grid">
+  <section class="card report-block" aria-labelledby="today-title">
+    <div class="block-head"><h2 id="today-title" class="block-title">Your appointments today</h2></div>
+    {% if today_list %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Time</th><th scope="col">Appointment</th><th scope="col">Patient</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for a in today_list %}<tr>
+          <td>{{ a.slot|time:"H:i" }}</td>
+          <th scope="row"><a href="{% url 'appointments:appointment-detail' appointment_id=a.appointment_id %}">{{ a.appointment_id }}</a></th>
+          <td><a href="{% url 'patients:patient-detail' patient_id=a.patient.patient_id %}">{{ a.patient.name }}</a> <span class="muted small">{{ a.patient.patient_id }}</span></td>
+          <td><span class="status-chip appt-{{ a.status|slugify }}">{{ a.status }}</span></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="empty-note">No appointments today.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="next-title">
+    <div class="block-head"><h2 id="next-title" class="block-title">Coming up (next 7 days)</h2></div>
+    {% if upcoming %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Patient</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for a in upcoming %}<tr>
+          <td><a href="{% url 'appointments:appointment-detail' appointment_id=a.appointment_id %}">{{ a.date|date:"D j M" }}</a></td><td>{{ a.slot|time:"H:i" }}</td>
+          <td>{{ a.patient.name }} <span class="muted small">{{ a.patient.patient_id }}</span></td>
+          <td><span class="status-chip appt-{{ a.status|slugify }}">{{ a.status }}</span></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% if upcoming_total > upcoming|length %}<p class="more">Showing {{ upcoming|length }} of {{ upcoming_total }}. <a href="{% url 'appointments:appointment-list' %}">See every appointment</a></p>{% endif %}
+    {% else %}<p class="empty-note">Nothing booked in the next 7 days.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="cases-title">
+    <div class="block-head"><h2 id="cases-title" class="block-title">Your emergency cases</h2><a href="{% url 'emergency:case-queue' %}">Queue ({{ unassigned_cases }} waiting for a doctor)</a></div>
+    {% if my_cases %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Case</th><th scope="col">Priority</th><th scope="col">Patient</th><th scope="col">Reason</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for c in my_cases %}<tr>
+          <th scope="row"><a href="{% url 'emergency:case-detail' case_id=c.case_id %}">{{ c.case_id }}</a></th>
+          <td><span class="prio-chip prio-{{ c.priority|slugify }}">{{ c.priority }}</span></td>
+          <td>{{ c.patient_name }}</td><td class="wrap">{{ c.reason }}</td>
+          <td><span class="status-chip case-{{ c.status|slugify }}">{{ c.status }}</span></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="empty-note">No open emergency case is assigned to you.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="records-title">
+    <div class="block-head"><h2 id="records-title" class="block-title">Visit records</h2></div>
+    <h3 class="small muted">Drafts to finish</h3>
+    {% if drafts %}
+      <ul class="plain-list">{% for r in drafts %}<li><strong>{{ r.record_id }}</strong> {{ r.visit_date|date:"j M Y" }} &middot; <a href="{% url 'patients:patient-detail' patient_id=r.patient.patient_id %}">{{ r.patient.name }}</a></li>{% endfor %}</ul>
+      {% if drafts_total > drafts|length %}<p class="more">{{ drafts_total }} drafts in all.</p>{% endif %}
+    {% else %}<p class="empty-note">No drafts.</p>{% endif %}
+    <h3 class="small muted">Recently completed</h3>
+    {% if recent_visits %}
+      <ul class="plain-list">{% for r in recent_visits %}<li><strong>{{ r.record_id }}</strong> {{ r.visit_date|date:"j M Y" }} &middot; {{ r.patient.name }}{% if r.prescription %} &middot; <a href="{% url 'pharmacy:prescription' prescription_id=r.prescription.prescription_id %}">{{ r.prescription.prescription_id }}</a>{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="empty-note">No completed visits yet.</p>{% endif %}
+    <p class="muted small">Visit records do not have their own page yet; an Admin enters them in the admin site.</p>
+  </section>
+</div>
+{% endblock %}

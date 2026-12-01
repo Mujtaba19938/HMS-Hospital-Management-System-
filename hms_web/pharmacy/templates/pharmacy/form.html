@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/pharmacy.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1 class="page-title">{{ title }}</h1></div>
+
+<form method="post" class="card patient-form stack" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-error" role="alert" id="form-errors" tabindex="-1">
+      <p><strong>Please fix the {{ form.errors|length }} highlighted field{{ form.errors|length|pluralize }}.</strong></p>
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  <div class="form-grid">
+    {% for field in form %}
+      <div class="field{% if field.errors %} has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="hint" id="{{ field.id_for_label }}-hint">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="field-error" id="{{ field.id_for_label }}-error">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  {% if medicine %}<p class="muted small">ID {{ medicine.medicine_id }}. The quantity ({{ medicine.quantity }} now) cannot be edited here: use Add stock or Issue, so every change is recorded.</p>{% endif %}
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">{{ submit }}</button>
+    <a class="button button-quiet" href="{% if medicine %}{% url 'pharmacy:medicine-detail' medicine_id=medicine.medicine_id %}{% else %}{% url 'pharmacy:medicine-list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    document.querySelectorAll('.has-error').forEach(function (box) {
+      var input = box.querySelector('input, select, textarea'), error = box.querySelector('.field-error');
+      if (input && error) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', error.id); }
+    });
+    var summary = document.getElementById('form-errors');
+    if (summary) summary.focus();
+  })();
+</script>
+{% endblock %}

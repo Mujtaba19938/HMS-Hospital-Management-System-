@@ -1,0 +1,47 @@
+<section class="card widget widget-return" id="card-return-rate" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-return-rate" data-widget="return-rate" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <header class="widget-head">
+    <div>
+      <h2 class="widget-title" id="title-return-rate">Returning patients</h2>
+      <p class="widget-sub">Share of each {{ w.unit }}'s patients who had visited before</p>
+    </div>
+  </header>
+
+  {% if w.empty %}
+    <p class="empty-note">No completed visits in {{ w.window }}.</p>
+  {% else %}
+    <svg class="step-chart" viewBox="0 0 310 168" role="img" aria-label="Step chart of the returning-patient rate for {{ w.window }}. {{ w.summary }}">
+      <defs>
+        <pattern id="return-stripes" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M2 0V4" stroke="currentColor" stroke-width="1"/></pattern>
+      </defs>
+      {% for tick in w.y_ticks %}
+        <line class="grid-line" x1="{{ w.plot.left }}" x2="{{ w.plot.right }}" y1="{{ tick.y }}" y2="{{ tick.y }}"/>
+        <text class="axis-text" x="{{ w.plot.left|add:'-6' }}" y="{{ tick.y }}" text-anchor="end" dominant-baseline="middle">{{ tick.text }}</text>
+      {% endfor %}
+      <path class="step-area" d="{{ w.area }}" fill="url(#return-stripes)"/>
+      <path class="step-line" d="{{ w.path }}" fill="none"/>
+      {% for p in w.points %}
+        {% if p.has_data %}
+          <circle class="step-dot" cx="{{ p.x }}" cy="{{ p.y }}" r="3"><title>{{ p.title }}: {{ p.rate_text }} ({{ p.returning }} of {{ p.seen }} patients)</title></circle>
+        {% endif %}
+      {% endfor %}
+      {% if w.peak %}
+        <g class="peak-chip" transform="translate({{ w.peak.x }} {{ w.peak.y }})" aria-hidden="true">
+          <rect x="-19" y="-27" width="38" height="18" rx="9"/><text x="0" y="-18" text-anchor="middle" dominant-baseline="middle">{{ w.peak.rate_text }}</text>
+        </g>
+      {% endif %}
+      {% for label in w.x_labels %}
+        <text class="axis-text" x="{{ label.x }}" y="156" text-anchor="middle">{{ label.text }}</text>
+      {% endfor %}
+    </svg>
+    <p class="muted small">{{ w.summary }}</p>
+
+    <div class="sr-only">
+      <table>
+        <caption>Returning-patient rate by {{ w.unit }}</caption>
+        <thead><tr><th scope="col">{{ w.unit|capfirst }}</th><th scope="col">Patients seen</th><th scope="col">Had visited before</th><th scope="col">Rate</th></tr></thead>
+        <tbody>{% for p in w.points %}<tr><th scope="row">{{ p.title }}</th><td>{{ p.seen }}</td><td>{{ p.returning }}</td><td>{{ p.rate_text }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>

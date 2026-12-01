@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}All emergency cases - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/emergency.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'emergency:case-queue' %}">&larr; Queue</a></p>
+<div class="page-head overview-head">
+  <h1 class="page-title">All emergency cases</h1>
+  <div class="toolbar"><a class="pill-button pill-primary" href="{% url 'emergency:case-new' %}">+ Register case</a></div>
+</div>
+
+<form class="card patient-search" method="get" action="{% url 'emergency:case-list' %}" role="search">
+  <label class="grow">Find
+    <input type="search" name="q" value="{{ q }}" placeholder="Case ID, patient ID or name" maxlength="60" autocomplete="off">
+  </label>
+  <label>Status
+    <select name="status"><option value="">All</option>{% for s in statuses %}<option value="{{ s }}"{% if s == status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  </label>
+  <button class="button button-primary" type="submit">Search</button>
+</form>
+
+<section class="card list-card" aria-labelledby="results-title">
+  <h2 id="results-title" class="sr-only">Cases found</h2>
+  <p class="muted small" role="status">{{ page.paginator.count }} case{{ page.paginator.count|pluralize }}, newest arrival first</p>
+  {% if page.object_list %}
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th scope="col">Case</th><th scope="col">Arrived</th><th scope="col">Patient</th><th scope="col">Reason</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Doctor</th></tr></thead>
+      <tbody>
+        {% for c in page.object_list %}
+          <tr>
+            <th scope="row"><a href="{% url 'emergency:case-detail' case_id=c.case_id %}">{{ c.case_id }}</a></th>
+            <td>{{ c.arrival_time|date:"j M Y, H:i" }}</td>
+            <td>{{ c.patient_name }} <span class="muted small">{% if c.patient %}{{ c.patient.patient_id }}{% else %}walk-in{% endif %}</span></td>
+            <td class="wrap">{{ c.reason }}</td>
+            <td><span class="prio-chip prio-{{ c.priority|slugify }}">{{ c.priority }}</span></td>
+            <td><span class="status-chip case-{{ c.status|slugify }}">{{ c.status }}</span>{% if c.transfer_to %} <span class="muted small">to {{ c.transfer_to }}</span>{% endif %}</td>
+            <td>{{ c.doctor.name|default:"&mdash;" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="pager" aria-label="Pages">
+        {% if page.has_previous %}<a class="pill-button" href="?{{ keep }}{% if keep %}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span class="muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="pill-button" href="?{{ keep }}{% if keep %}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}<p class="empty-note">No cases match.</p>{% endif %}
+</section>
+{% endblock %}

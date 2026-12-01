@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/emergency.css' %}"><link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head overview-head home-head">
+  <div>
+    <h1 class="page-title">Welcome, {{ user_display_name }}</h1>
+    <p class="muted">{{ user.role }} &middot; {{ today|date:"l j F Y" }}. {{ intro }}</p>
+  </div>
+  {% if not error %}<div class="toolbar">{% block home_actions %}{% endblock %}</div>{% endif %}
+</div>
+{% if error %}
+  <p class="card report-block note-card" role="alert">{{ error }}</p>
+{% else %}
+  {% block home %}{% endblock %}
+{% endif %}
+{% endblock %}

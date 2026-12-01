@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Not allowed - HMS Dashboard{% endblock %}
+
+{% block content %}
+<section class="card note-card" role="alert">
+  <p class="eyebrow">Error 403</p>
+  <h1 class="page-title">You are not allowed to open this page</h1>
+  {% if user.is_authenticated %}
+    <p>You are signed in as <strong>{{ user_display_name }}</strong> ({{ user.role }}), and this page is for a different role.</p>
+    <p><a class="button button-primary" href="{% if nav_items %}{{ nav_items.0.url }}{% else %}/{% endif %}">Go to your home page</a></p>
+  {% else %}
+    <p>Please sign in first.</p>
+    <p><a class="button button-primary" href="{% url 'login' %}">Sign in</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+<section class="card widget widget-beds" id="card-beds" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-beds" data-widget="beds" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <header class="widget-head">
+    <div>
+      <h2 class="widget-title" id="title-beds">Bed occupancy</h2>
+      <p class="widget-sub">Right now</p>
+    </div>
+  </header>
+
+  {% if w.empty %}
+    <p class="empty-note">No beds are set up yet.</p>
+  {% else %}
+    <div class="ring-row">
+      <div class="ring" role="img" aria-label="{{ w.rate_text }} occupied. {{ w.summary }}.">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="ring-track" cx="50" cy="50" r="{{ w.radius }}"/>
+          {% if w.rate %}<circle class="ring-value" cx="50" cy="50" r="{{ w.radius }}" stroke-dasharray="{{ w.dash }} {{ w.gap }}" transform="rotate(-90 50 50)"/>{% endif %}
+        </svg>
+        <span class="ring-text">{{ w.rate_text }}</span>
+      </div>
+      <ul class="legend">
+        <li><span class="swatch swatch-occupied"></span>Occupied <strong>{{ w.occupied }}</strong></li>
+        <li><span class="swatch swatch-available"></span>Available <strong>{{ w.available }}</strong></li>
+        <li><span class="swatch swatch-maintenance"></span>Maintenance <strong>{{ w.maintenance }}</strong></li>
+      </ul>
+    </div>
+    <p class="muted small">{{ w.summary }}. Beds under maintenance are not counted as usable.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,43 @@
+<section class="card widget widget-funnel" id="card-funnel" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-funnel" data-widget="funnel" data-focus="{{ w.focus_key }}" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <header class="widget-head">
+    <div>
+      <h2 class="widget-title" id="title-funnel">Appointments</h2>
+      <p class="widget-sub">The patient journey, from booking to payment</p>
+    </div>
+  </header>
+
+  {% if w.empty %}
+    <p class="empty-note">No appointments in this period.</p>
+  {% else %}
+    <div class="funnel" role="group" aria-label="Appointment funnel, five steps">
+      {% for c in w.columns %}
+        <button type="button" class="funnel-col{% if c.key == w.focus_key %} is-active{% endif %}" data-key="{{ c.key }}"
+                data-tooltip="{{ c.tooltip }}" aria-label="{{ c.label }}: {{ c.tooltip }}">
+          <span class="funnel-label">{{ c.label }}</span>
+          <span class="funnel-number">{{ c.count_text }}</span>
+          <span class="funnel-plot" aria-hidden="true">
+            <span class="funnel-bar" style="height: {{ c.height }}%"></span>
+            {% if c.connector %}<svg class="funnel-slope" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="{{ c.connector }}"/></svg>{% endif %}
+          </span>
+        </button>
+      {% endfor %}
+      <div class="funnel-tooltip" aria-hidden="true" hidden></div>
+    </div>
+
+    <p class="funnel-notes">
+      {% if w.biggest_drop_text %}<span class="note-strong">{{ w.biggest_drop_text }}.</span>{% endif %}
+      <span class="muted">Not completed: {{ w.outcomes_text }}.</span>
+    </p>
+
+    <div class="sr-only">
+      <table>
+        <caption>Appointment funnel</caption>
+        <thead><tr><th scope="col">Step</th><th scope="col">Appointments</th><th scope="col">Conversion from the step before</th></tr></thead>
+        <tbody>
+          {% for c in w.columns %}<tr><th scope="row">{{ c.label }}</th><td>{{ c.count }}</td><td>{{ c.conversion_text }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>

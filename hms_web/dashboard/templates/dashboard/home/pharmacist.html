@@ -1,0 +1,57 @@
+{% extends "dashboard/home/base.html" %}
+
+{% block home_actions %}<a class="pill-button" href="{% url 'pharmacy:prescriptions' %}">Find a prescription</a><a class="pill-button pill-primary" href="{% url 'pharmacy:medicine-list' %}">Medicines</a>{% endblock %}
+
+{% block home %}
+<dl class="kpis" aria-label="Pharmacy today">
+  <div class="kpi card{% if pending_total %} is-warning{% endif %}"><dt>Prescriptions to dispense</dt><dd>{{ pending_total }} <small>{{ pending_lines }} line{{ pending_lines|pluralize }}</small></dd></div>
+  <a class="kpi card{% if low_stock %} is-warning{% endif %}" href="{% url 'pharmacy:medicine-list' %}?show=low"><dt>Low stock (below 10)</dt><dd>{{ low_stock|length }}</dd></a>
+  <a class="kpi card{% if expired %} is-bad{% endif %}" href="{% url 'pharmacy:medicine-list' %}?show=expired"><dt>Expired</dt><dd>{{ expired|length }}</dd></a>
+  <a class="kpi card{% if expiring_soon %} is-warning{% endif %}" href="{% url 'pharmacy:medicine-list' %}?show=soon"><dt>Expiring within 30 days</dt><dd>{{ expiring_soon|length }}</dd></a>
+  <div class="kpi card"><dt>Issued today</dt><dd>{{ issued_today }} <small>{{ units_today }} unit{{ units_today|pluralize }}</small></dd></div>
+</dl>
+
+<div class="home-grid">
+  <section class="card report-block" aria-labelledby="rx-title">
+    <div class="block-head"><h2 id="rx-title" class="block-title">Prescriptions waiting to be dispensed</h2><a href="{% url 'pharmacy:prescriptions' %}">All prescriptions</a></div>
+    {% if pending %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Prescription</th><th scope="col">Visit</th><th scope="col">Patient</th><th scope="col">Doctor</th><th scope="col">Waiting</th></tr></thead>
+        <tbody>{% for p in pending %}<tr>
+          <th scope="row"><a href="{% url 'pharmacy:prescription' prescription_id=p.rx.prescription_id %}">{{ p.rx.prescription_id }}</a></th>
+          <td>{{ p.rx.record.visit_date|date:"j M Y" }}</td><td>{{ p.rx.record.patient.name }}</td><td>{{ p.rx.record.doctor.name }}</td>
+          <td class="wrap">{{ p.waiting|length }} of {{ p.total_lines }}: {% for item in p.waiting %}{{ item.medicine }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="more">Oldest visit first{% if pending_total > pending|length %}, showing {{ pending|length }} of {{ pending_total }}{% endif %}.</p>
+    {% else %}<p class="empty-note">Every prescription is dispensed.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="low-title">
+    <div class="block-head"><h2 id="low-title" class="block-title">Low-stock report</h2><a href="{% url 'pharmacy:medicine-list' %}?show=low">Open the list</a></div>
+    {% if low_stock %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Medicine</th><th scope="col">Name</th><th scope="col" class="amount">In stock</th><th scope="col">Expires</th></tr></thead>
+        <tbody>{% for m in low_stock %}<tr>
+          <th scope="row"><a href="{% url 'pharmacy:medicine-detail' medicine_id=m.medicine_id %}">{{ m.medicine_id }}</a></th>
+          <td>{{ m.name }}</td><td class="amount">{{ m.quantity }}</td><td>{{ m.expiry_date|date:"j M Y" }}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="empty-note">Nothing is below 10 in stock.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="exp-title">
+    <div class="block-head"><h2 id="exp-title" class="block-title">Expired and expiring soon</h2></div>
+    {% if expired or expiring_soon %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Medicine</th><th scope="col">Name</th><th scope="col">Expiry</th><th scope="col" class="amount">In stock</th><th scope="col">Alert</th></tr></thead>
+        <tbody>
+          {% for m in expired %}<tr><th scope="row"><a href="{% url 'pharmacy:medicine-detail' medicine_id=m.medicine_id %}">{{ m.medicine_id }}</a></th><td>{{ m.name }}</td><td>{{ m.expiry_date|date:"j M Y" }}</td><td class="amount">{{ m.quantity }}</td><td><span class="status-chip pay-unpaid">Expired</span></td></tr>{% endfor %}
+          {% for m in expiring_soon %}<tr><th scope="row"><a href="{% url 'pharmacy:medicine-detail' medicine_id=m.medicine_id %}">{{ m.medicine_id }}</a></th><td>{{ m.name }}</td><td>{{ m.expiry_date|date:"j M Y" }}</td><td class="amount">{{ m.quantity }}</td><td><span class="status-chip pay-partially-paid">Expires soon</span></td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+      <p class="more muted small">Expired stock cannot be issued.</p>
+    {% else %}<p class="empty-note">No medicine is expired or about to expire.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

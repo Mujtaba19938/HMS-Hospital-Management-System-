@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}New invoice - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/billing.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'billing:invoice-new' %}">&larr; Choose another patient</a></p>
+<div class="page-head"><div><h1 class="page-title">New invoice</h1><p class="muted">{{ patient.name }} ({{ patient.patient_id }}){% if patient.status != 'Active' %} <span class="status-chip status-archived">{{ patient.status }}</span>{% endif %}</p></div></div>
+
+<form method="post" action="{% url 'billing:invoice-new' %}?patient={{ patient.patient_id }}" class="stack" novalidate>
+  {% csrf_token %}
+  {% if errors or options.non_field_errors %}
+    <div class="alert alert-error" role="alert" id="form-errors" tabindex="-1">
+      {% for error in options.non_field_errors %}<p><strong>{{ error }}</strong></p>{% empty %}<p><strong>Please fix the highlighted fields.</strong></p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="card report-block" aria-labelledby="auto-title">
+    <h2 id="auto-title" class="block-title">Charges collected automatically</h2>
+    {% if auto %}
+      <p class="muted small">Completed appointments (the doctor's fee), discharged admissions (room charge) and medicine dispensed on this patient's prescriptions. Each can be billed only once.</p>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Type</th><th scope="col">Description</th><th scope="col" class="amount">Qty</th><th scope="col" class="amount">Unit price</th><th scope="col" class="amount">Amount</th></tr></thead>
+        <tbody>{% for c in auto %}<tr><th scope="row">{{ c.charge_type }}</th><td class="wrap">{{ c.description }}</td><td class="amount">{{ c.quantity }}</td><td class="amount">{{ c.unit_price|floatformat:2 }}</td><td class="amount">{{ c.amount|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="small"><strong>Automatic charges: Rs {{ auto_total|floatformat:2 }}</strong></p>
+    {% else %}<p class="empty-note">Nothing is waiting to be billed for this patient. You can still add charges below.</p>{% endif %}
+    <label class="check"><input type="checkbox" name="include_auto" {% if options.include_auto.value or not options.is_bound %}checked{% endif %}> {{ options.include_auto.label }}</label>
+  </section>
+
+  <section class="card report-block" aria-labelledby="manual-title">
+    <h2 id="manual-title" class="block-title">Other charges</h2>
+    <p class="muted small">For example a laboratory test. Leave a line empty to skip it.</p>
+    {{ formset.management_form }}
+    <div class="charge-lines">
+      {% for form in formset %}
+        <fieldset class="charge-line{% if form.errors %} has-error{% endif %}">
+          <legend class="sr-only">Charge line {{ forloop.counter }}</legend>
+          <div class="field"><label for="{{ form.charge_type.id_for_label }}">Type</label>{{ form.charge_type }}</div>
+          <div class="field grow"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}</div>
+          <div class="field"><label for="{{ form.quantity.id_for_label }}">Qty</label>{{ form.quantity }}</div>
+          <div class="field"><label for="{{ form.unit_price.id_for_label }}">Unit price (Rs)</label>{{ form.unit_price }}</div>
+          {% for field in form %}{% for error in field.errors %}<p class="field-error wide" role="alert">Line {{ forloop.parentloop.parentloop.counter }}: {{ error }}</p>{% endfor %}{% endfor %}
+        </fieldset>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card report-block" aria-labelledby="disc-title">
+    <h2 id="disc-title" class="block-title">Discount</h2>
+    {% if options.discount %}
+      <div class="field{% if options.discount.errors %} has-error{% endif %}">
+        <label for="{{ options.discount.id_for_label }}">{{ options.discount.label }}</label>
+        {{ options.discount }}
+        <p class="hint">{{ options.discount.help_text }}</p>
+        {% for error in options.discount.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    {% else %}<p class="muted">Only an Admin can authorize a discount.</p>{% endif %}
+  </section>
+
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">Create invoice</button>
+    <a class="button button-quiet" href="{% url 'billing:invoice-list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}<script>(function () { var s = document.getElementById('form-errors'); if (s) s.focus(); })();</script>{% endblock %}

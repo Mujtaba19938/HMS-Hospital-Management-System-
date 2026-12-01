@@ -1,0 +1,36 @@
+<section class="card widget widget-attention" id="card-attention" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-attention" data-widget="attention" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <header class="widget-head">
+    <div>
+      <h2 class="widget-title" id="title-attention">Needs attention</h2>
+      <p class="widget-sub">{% if w.empty %}All clear{% else %}{{ w.total }} alert{{ w.total|pluralize }} right now{% endif %}</p>
+    </div>
+  </header>
+
+  {% if w.empty %}
+    <p class="empty-note">No low stock, expiring medicines or open emergency cases.</p>
+  {% else %}
+    <div class="attention-grid">
+      <div>
+        <h3 class="group-title">Emergency</h3>
+        <p class="group-value{% if w.emergency.critical %} is-warning{% endif %}">{{ w.emergency.text }}</p>
+      </div>
+
+      <div>
+        <h3 class="group-title">Low stock <span class="count-chip">{{ w.low_stock_count }}</span></h3>
+        {% if w.low_stock %}
+          <ul class="mini-list">{% for row in w.low_stock %}<li><span>{{ row.name }}</span><span class="muted">{{ row.text }}</span></li>{% endfor %}</ul>
+          {% if w.low_stock_more %}<p class="muted small">and {{ w.low_stock_more }} more</p>{% endif %}
+        {% else %}<p class="muted small">Nothing is running low.</p>{% endif %}
+      </div>
+
+      <div>
+        <h3 class="group-title">Expiry <span class="count-chip">{{ w.expiry_count }}</span></h3>
+        {% if w.expiry %}
+          <ul class="mini-list">{% for row in w.expiry %}<li><span>{{ row.name }}</span><span class="{% if row.expired %}is-warning{% else %}muted{% endif %}">{{ row.text }}</span></li>{% endfor %}</ul>
+          {% if w.expiry_more %}<p class="muted small">and {{ w.expiry_more }} more</p>{% endif %}
+        {% else %}<p class="muted small">Nothing is expiring soon.</p>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+</section>

@@ -1,0 +1,67 @@
+/* The Reports page. Colours come from tokens.css only. */
+
+.tabs { display: flex; gap: 4px; margin: 0 0 14px; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-soft); width: fit-content; max-width: 100%; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 8px 18px; border-radius: 999px; color: var(--text-muted); text-decoration: none; white-space: nowrap; font-size: 0.92rem; }
+.tab:hover { background: var(--surface-hover); }
+.tab.is-active { background: var(--nav-active-bg); color: var(--nav-active-text); }
+
+.report-filter { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 18px; padding: 14px 16px; }
+.report-filter label { display: grid; gap: 4px; font-size: 0.8rem; color: var(--text-muted); }
+.report-filter input { min-height: 40px; padding: 8px 10px; font: inherit; color: var(--text); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-small); }
+.report-filter .button { padding: 9px 22px; }
+
+.report { display: grid; gap: clamp(12px, 1.1vw, 24px); }
+.report-head h2 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 500; letter-spacing: -0.02em; }
+.report-head p { margin: 2px 0 0; }
+.print-only { display: none; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: clamp(10px, 1vw, 20px); margin: 0; }
+.kpi { padding: 16px 18px; }
+.kpi dt { color: var(--text-muted); font-size: 0.85rem; }
+.kpi dd { margin: 4px 0 0; font-size: clamp(1.5rem, 2.2vw, 2.2rem); font-weight: 500; letter-spacing: -0.02em; }
+
+.report-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(12px, 1.1vw, 24px); align-items: start; }
+.report-block { padding: clamp(16px, 1.4vw, 26px); min-width: 0; }
+.report-block h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 600; }
+.table-scroll, .heat-scroll { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.data-table th, .data-table td { padding: 8px 12px 8px 0; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.data-table thead th { position: sticky; top: 0; background: var(--surface); color: var(--text-muted); font-weight: 500; font-size: 0.8rem; }
+.data-table tbody th { font-weight: 500; }
+.data-table th.num { text-align: left; }
+
+/* heatmap: five shades of the accent, each cell also prints its number */
+.heatmap { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 360px; font-size: 0.8rem; }
+.heatmap th { font-weight: 500; color: var(--text-muted); text-align: center; }
+.heatmap tbody th { text-align: right; padding-right: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.heatmap td { height: 34px; border-radius: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.heat-0 { background: var(--surface-soft); }
+.heat-1 { background: color-mix(in srgb, var(--series-blue) 20%, var(--surface)); }
+.heat-2 { background: color-mix(in srgb, var(--series-blue) 42%, var(--surface)); }
+.heat-3 { background: color-mix(in srgb, var(--series-blue) 66%, var(--surface)); color: var(--text); }
+.heat-4 { background: var(--series-blue); color: #fff; font-weight: 600; }
+
+@media (max-width: 720px) {
+  .tabs { border-radius: 18px; }
+  .report-filter .preset-group { flex-wrap: wrap; }
+}
+
+/* ------------------------------------------------------------------ printing */
+/* "Generate report" prints just the report: no header, buttons or tabs, black on white, tables never cut mid-row. */
+@media print {
+  :root, :root[data-theme="dark"] { color-scheme: light; }
+  body { background: #fff !important; color: #000 !important; display: block !important; min-height: 0 !important; }
+  .site-header, .skip-link, .no-print, .command-bar { display: none !important; }
+  .page-wide { padding: 0 !important; }
+  .print-only { display: block; }
+  .card { box-shadow: none !important; border: 1px solid #bbb !important; background: #fff !important; break-inside: avoid; }
+  .report-tables { display: block; }
+  .report-block { margin-bottom: 12px; }
+  .table-scroll, .heat-scroll { max-height: none !important; overflow: visible !important; }
+  .data-table tr { break-inside: avoid; }
+  .data-table thead { display: table-header-group; }
+  .data-table thead th { position: static; }
+  .heatmap td, .heat-4 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: inherit; text-decoration: none; }
+}

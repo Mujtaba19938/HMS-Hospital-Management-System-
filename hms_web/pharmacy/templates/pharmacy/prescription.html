@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ rx.prescription_id }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/pharmacy.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'pharmacy:prescriptions' %}">&larr; Prescriptions</a></p>
+<div class="page-head"><div>
+  <h1 class="page-title">Prescription {{ rx.prescription_id }}</h1>
+  <p class="muted">Visit {{ record.record_id }}, {{ record.visit_date|date:"j M Y" }}. Patient {{ record.patient.patient_id }} {{ record.patient.name }}. Doctor {{ record.doctor.name }}.</p>
+</div></div>
+
+<section class="card report-block" aria-labelledby="items-title">
+  <h2 id="items-title" class="block-title">Medicines prescribed</h2>
+  <p class="muted small">Only the medicines are shown here, never the diagnosis.</p>
+  {% for row in items %}
+    <div class="rx-line">
+      <h3>{{ row.item.line }}. {{ row.item.medicine }}</h3>
+      <p class="small">{{ row.item.dosage }} &middot; {{ row.item.frequency }} &middot; {{ row.item.duration }}{% if row.item.instructions %} &middot; {{ row.item.instructions }}{% endif %}</p>
+      {% if row.dispensed %}
+        <p class="rx-done">Dispensed</p>
+      {% elif can_dispense %}
+        <form method="post" action="{% url 'pharmacy:dispense' prescription_id=rx.prescription_id line=row.item.line %}" class="inline-form" novalidate>
+          {% csrf_token %}
+          {% if row.form.errors %}<p class="field-error" role="alert">{% for error in row.form.non_field_errors %}{{ error }} {% endfor %}{% for field in row.form %}{% for error in field.errors %}{{ field.label }}: {{ error }} {% endfor %}{% endfor %}</p>{% endif %}
+          <div class="field"><label for="med-{{ row.item.line }}">Medicine</label><select name="medicine" id="med-{{ row.item.line }}">{% for value, label in row.form.fields.medicine.choices %}<option value="{{ value }}"{% if row.form.medicine.value|stringformat:"s" == value|stringformat:"s" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="qty-{{ row.item.line }}">Units</label><input type="number" name="quantity" id="qty-{{ row.item.line }}" min="1" inputmode="numeric" value="{{ row.form.quantity.value|default:1 }}"></div>
+          <button class="button button-primary" type="submit">Dispense</button>
+        </form>
+      {% else %}
+        <p class="muted">Pending</p>
+      {% endif %}
+    </div>
+  {% empty %}<p class="empty-note">This prescription has no lines.</p>{% endfor %}
+</section>
+{% endblock %}

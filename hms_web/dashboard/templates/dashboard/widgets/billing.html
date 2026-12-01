@@ -1,0 +1,37 @@
+<section class="card widget widget-billing" id="card-billing" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-billing" data-widget="billing" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <header class="widget-head">
+    <div>
+      <h2 class="widget-title" id="title-billing">Billing</h2>
+      <p class="widget-sub">Invoiced in this period</p>
+    </div>
+  </header>
+
+  {% if not w.has_data %}
+    <p class="empty-note">No invoices or payments in this period.</p>
+  {% else %}
+    <div class="big-row">
+      <p class="big-number">{{ w.invoiced_text }}</p>
+      {% if w.change_text %}
+        <span class="trend trend-{{ w.trend }}"><span aria-hidden="true">{% if w.trend == "up" %}&#9650;{% elif w.trend == "down" %}&#9660;{% endif %}</span> {{ w.change_text }}<span class="sr-only"> compared with {{ w.compare_name }}</span></span>
+      {% else %}
+        <span class="trend trend-none" title="Nothing was invoiced in {{ w.compare_name }}">no earlier period</span>
+      {% endif %}
+    </div>
+
+    <ul class="meter-list">
+      {% for row in w.rows %}
+        <li class="meter">
+          <div class="meter-text"><span>{{ row.label }}</span><span class="meter-amount">{{ row.amount_text }}</span></div>
+          <div class="meter-track" role="img" aria-label="{{ row.label }}: {{ row.share }} percent of the charges"><span class="meter-fill meter-{{ row.colour }}" style="width: {{ row.width }}%"></span></div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <dl class="stat-list">
+      <div><dt>Received</dt><dd>{{ w.received_text }}{% if w.received_change_text %} <span class="trend-inline trend-{{ w.received_trend }}">{{ w.received_change_text }}</span>{% endif %}</dd></div>
+      <div><dt>Still unpaid (all time)</dt><dd>{{ w.outstanding_text }}</dd></div>
+    </dl>
+    <p class="muted small">{{ w.open_invoices_text }}.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ patient.name }} - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'patients:patient-list' %}">&larr; All patients</a></p>
+<div class="page-head overview-head">
+  <div>
+    <h1 class="page-title">{{ patient.name }}</h1>
+    <p class="muted">{{ patient.patient_id }} <span class="status-chip status-{{ patient.status|lower }}">{{ patient.status }}</span>{% if admitted %} <span class="status-chip status-admitted">In hospital now</span>{% endif %}</p>
+  </div>
+  <div class="toolbar">
+    {% if can_edit %}
+      {% if patient.status == "Active" %}<a class="pill-button" href="{% url 'appointments:appointment-new' %}?patient={{ patient.patient_id }}">Book appointment</a>{% endif %}
+      {% if patient.status == "Active" and not admitted %}<a class="pill-button" href="{% url 'inpatient:admission-new' %}?patient={{ patient.patient_id }}">Admit</a>{% endif %}
+      <a class="pill-button" href="{% url 'patients:patient-edit' patient_id=patient.patient_id %}">Edit</a>
+    {% endif %}
+    {% if can_archive %}
+      {% if patient.status == "Active" %}
+        <form method="post" action="{% url 'patients:patient-status' patient_id=patient.patient_id status='archive' %}">{% csrf_token %}<button class="pill-button pill-quiet" type="submit"{% if admitted %} disabled title="A patient with an active admission cannot be archived."{% endif %}>Archive</button></form>
+      {% else %}
+        <form method="post" action="{% url 'patients:patient-status' patient_id=patient.patient_id status='restore' %}">{% csrf_token %}<button class="pill-button" type="submit">Restore</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="profile-grid">
+  <section class="card report-block" aria-labelledby="details-title">
+    <h2 id="details-title" class="block-title">Details</h2>
+    <dl class="facts">
+      <div><dt>Age</dt><dd>{{ patient.age }}</dd></div>
+      <div><dt>Gender</dt><dd>{{ patient.gender }}</dd></div>
+      <div><dt>Blood group</dt><dd>{{ patient.blood_group }}</dd></div>
+      <div><dt>Contact</dt><dd>{{ patient.contact }}</dd></div>
+      <div><dt>Emergency contact</dt><dd>{{ patient.emergency_contact|default:"&mdash;" }}</dd></div>
+      <div><dt>Address</dt><dd>{{ patient.address|default:"&mdash;" }}</dd></div>
+      <div><dt>Registered</dt><dd>{{ patient.registration_date|date:"j M Y" }}</dd></div>
+      <div><dt>Appointments</dt><dd>{{ profile.appointment_count }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card report-block" aria-labelledby="appts-title">
+    <h2 id="appts-title" class="block-title">Recent appointments</h2>
+    {% if profile.appointments %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">ID</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Doctor</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for a in profile.appointments %}<tr><th scope="row">{{ a.appointment_id }}</th><td>{{ a.date|date:"j M Y" }}</td><td>{{ a.slot|time:"H:i" }}</td><td>{{ a.doctor.name }}</td><td>{{ a.status }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="empty-note">No appointments yet.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="adm-title">
+    <h2 id="adm-title" class="block-title">Admissions</h2>
+    {% if profile.admissions %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">ID</th><th scope="col">Bed</th><th scope="col">Admitted</th><th scope="col">Discharged</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for a in profile.admissions %}<tr><th scope="row">{{ a.admission_id }}</th><td>{{ a.bed.bed_id }}</td><td>{{ a.admission_date|date:"j M Y" }}</td><td>{{ a.discharge_date|date:"j M Y"|default:"&mdash;" }}</td><td>{{ a.status }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="empty-note">No admissions.</p>{% endif %}
+  </section>
+
+  {% if profile.visits is not None %}
+    <section class="card report-block" aria-labelledby="visits-title">
+      <h2 id="visits-title" class="block-title">Visit records</h2>
+      {% if profile.visits %}
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th scope="col">Record</th><th scope="col">Date</th><th scope="col">Doctor</th><th scope="col">Diagnosis</th><th scope="col">Status</th></tr></thead>
+          <tbody>{% for v in profile.visits %}<tr><th scope="row">{{ v.record_id }}</th><td>{{ v.visit_date|date:"j M Y" }}</td><td>{{ v.doctor.name }}</td><td class="wrap">{{ v.diagnosis|default:"&mdash;"|truncatechars:80 }}</td><td>{{ v.status }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      {% else %}<p class="empty-note">No visit records.</p>{% endif %}
+    </section>
+  {% endif %}
+
+  {% if profile.invoices is not None %}
+    <section class="card report-block" aria-labelledby="bills-title">
+      <h2 id="bills-title" class="block-title">Bills</h2>
+      {% if profile.invoices %}
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Total</th><th scope="col">Paid</th><th scope="col">Still owed</th><th scope="col">Status</th></tr></thead>
+          <tbody>{% for i in profile.invoices %}<tr><th scope="row">{{ i.id }}</th><td>{{ i.date|date:"j M Y" }}</td><td>Rs {{ i.total|floatformat:2 }}</td><td>Rs {{ i.paid|floatformat:2 }}</td><td>Rs {{ i.owed|floatformat:2 }}</td><td>{{ i.status }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      {% else %}<p class="empty-note">No bills.</p>{% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

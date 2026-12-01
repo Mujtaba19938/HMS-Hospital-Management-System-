@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admissions - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/appointments.css' %}"><link rel="stylesheet" href="{% static 'css/inpatient.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head overview-head">
+  <h1 class="page-title">Admissions</h1>
+  <div class="toolbar">
+    {% if is_admin and view == 'beds' %}<a class="pill-button" href="{% url 'inpatient:bed-new' %}">+ Add bed</a>{% endif %}
+    <a class="pill-button pill-primary" href="{% url 'inpatient:admission-new' %}">+ Admit patient</a>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Admissions views">
+  {% for key, label in views %}<a class="tab{% if key == view %} is-active{% endif %}" href="?view={{ key }}"{% if key == view %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
+<p class="bed-counts muted" role="status">
+  <span class="status-chip bed-occupied">{{ counts.occupied }} occupied</span>
+  <span class="status-chip bed-available">{{ counts.available }} available</span>
+  <span class="status-chip bed-maintenance">{{ counts.maintenance }} under maintenance</span>
+</p>
+
+{% if view == 'beds' %}
+  {% for ward, items in wards.items %}
+    <section class="card report-block ward" aria-labelledby="ward-{{ forloop.counter }}">
+      <h2 id="ward-{{ forloop.counter }}" class="block-title">{{ ward }}</h2>
+      <ul class="bed-grid">
+        {% for item in items %}
+          <li class="bed-card bed-{{ item.bed.status|lower }}">
+            <div class="bed-top"><strong>{{ item.bed.bed_id }}</strong><span class="status-chip">{{ item.bed.status }}</span></div>
+            <p class="muted small">Room {{ item.bed.room }} &middot; {{ item.bed.bed_type }} &middot; {{ item.rate }}/day</p>
+            {% if item.admission %}
+              <p class="small"><a href="{% url 'inpatient:admission-detail' admission_id=item.admission.admission_id %}">{{ item.admission.patient.name }}</a> since {{ item.admission.admission_date|date:"j M Y" }}</p>
+            {% elif item.bed.status == 'Available' %}
+              <p class="small"><a href="{% url 'inpatient:admission-new' %}?bed={{ item.bed.pk }}">Admit a patient here</a></p>
+            {% endif %}
+            {% if is_admin %}
+              {% if item.bed.status == 'Available' %}
+                <form method="post" action="{% url 'inpatient:bed-status' bed_id=item.bed.bed_id action='maintenance' %}">{% csrf_token %}<button class="slot-button" type="submit">Put under maintenance</button></form>
+              {% elif item.bed.status == 'Maintenance' %}
+                <form method="post" action="{% url 'inpatient:bed-status' bed_id=item.bed.bed_id action='available' %}">{% csrf_token %}<button class="slot-button" type="submit">Make available</button></form>
+              {% endif %}
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <p class="card empty-grid">No beds are set up yet.</p>
+  {% endfor %}
+{% else %}
+  {% if view == 'history' %}
+    <form class="card patient-search" method="get" action="{% url 'inpatient:admission-list' %}" role="search">
+      <input type="hidden" name="view" value="history">
+      <label class="grow">Find
+        <input type="search" name="q" value="{{ q }}" placeholder="Patient name or ID, admission ID or bed ID" maxlength="60" autocomplete="off">
+      </label>
+      <label>Status
+        <select name="status"><option value="">All</option>{% for s in statuses %}<option value="{{ s }}"{% if s == status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      </label>
+      <button class="button button-primary" type="submit">Search</button>
+    </form>
+  {% endif %}
+  <section class="card list-card" aria-labelledby="results-title">
+    <h2 id="results-title" class="sr-only">Admissions found</h2>
+    <p class="muted small">{{ page.paginator.count }} admission{{ page.paginator.count|pluralize }}</p>
+    {% if page.object_list %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">ID</th><th scope="col">Patient</th><th scope="col">Bed</th><th scope="col">Doctor</th><th scope="col">Admitted</th><th scope="col">Reason</th><th scope="col">Status</th>{% if view == 'current' %}<th scope="col"><span class="sr-only">Action</span></th>{% endif %}</tr></thead>
+        <tbody>
+          {% for a in page.object_list %}
+            <tr>
+              <th scope="row"><a href="{% url 'inpatient:admission-detail' admission_id=a.admission_id %}">{{ a.admission_id }}</a></th>
+              <td><a href="{% url 'patients:patient-detail' patient_id=a.patient.patient_id %}">{{ a.patient.name }}</a></td>
+              <td>{{ a.bed.bed_id }} <span class="muted small">{{ a.bed.ward }}</span></td>
+              <td>{{ a.doctor.name }}</td><td>{{ a.admission_date|date:"j M Y" }}</td>
+              <td class="wrap">{{ a.reason }}</td>
+              <td><span class="status-chip {% if a.status == 'Admitted' %}status-admitted{% else %}status-archived{% endif %}">{{ a.status }}</span></td>
+              {% if view == 'current' %}<td><a class="pill-button" href="{% url 'inpatient:admission-discharge' admission_id=a.admission_id %}">Discharge</a></td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% if page.paginator.num_pages > 1 %}
+        <nav class="pager" aria-label="Pages">
+          {% if page.has_previous %}<a class="pill-button" href="?{{ keep }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+          <span class="muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="pill-button" href="?{{ keep }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <p class="empty-note">{% if view == 'current' %}Nobody is in hospital right now.{% else %}No admissions match.{% endif %}</p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

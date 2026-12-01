@@ -1,0 +1,34 @@
+/* The Billing pages. Shares tables, forms and chips with patients.css. */
+
+.amount { text-align: right !important; font-variant-numeric: tabular-nums; }
+.pay-paid { color: var(--positive); }
+.pay-unpaid { color: var(--negative); }
+.pay-partially-paid { color: var(--warning); }
+
+.totals { display: grid; gap: 6px; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--border); max-width: 360px; margin-left: auto; }
+.totals div { display: flex; justify-content: space-between; gap: 16px; }
+.totals dt { color: var(--text-muted); }
+.totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.totals .grand dt, .totals .grand dd { color: var(--text); font-weight: 600; }
+
+.check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 0.95rem; }
+.charge-lines { display: grid; gap: 10px; }
+.charge-line { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--surface-soft); min-width: 0; }
+.charge-line.has-error { border-color: var(--negative); }
+.charge-line .field { display: grid; gap: 4px; min-width: 110px; flex: 0 1 140px; }
+.charge-line .field.grow { flex: 1 1 220px; }
+.charge-line label { font-size: 0.8rem; color: var(--text-muted); font-weight: 400; }
+.charge-line input, .charge-line select, .report-block .field input[type="number"], .report-block .field input[type="date"], .report-block .field select {
+  width: 100%; min-height: 40px; padding: 8px 10px; font: inherit; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-small);
+}
+.charge-line .field-error { flex: 1 1 100%; }
+.stack { display: grid; gap: clamp(12px, 1.1vw, 24px); align-content: start; }
+
+@media print {
+  .no-print, .site-header, .skip-link, .command-bar { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card { box-shadow: none !important; border: 1px solid #bbb !important; background: #fff !important; break-inside: avoid; }
+  .profile-grid { display: block; }
+  .report-block { margin-bottom: 12px; }
+}

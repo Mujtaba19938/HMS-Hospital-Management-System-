@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Patients - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head overview-head">
+  <h1 class="page-title">Patients</h1>
+  <div class="toolbar">
+    {% if can_register %}<a class="pill-button pill-primary" href="{% url 'patients:patient-new' %}">+ Register patient</a>{% endif %}
+  </div>
+</div>
+
+<form class="card patient-search" method="get" action="{% url 'patients:patient-list' %}" role="search">
+  <label class="grow">Find a patient
+    <input type="search" name="q" value="{{ q }}" placeholder="ID, name or phone number" maxlength="60" autocomplete="off">
+  </label>
+  <label>Show
+    <select name="status">{% for value, label in status_choices %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  </label>
+  <button class="button button-primary" type="submit">Search</button>
+  {% if q %}<a class="button button-quiet clear" href="{% url 'patients:patient-list' %}?status={{ status }}">Clear</a>{% endif %}
+</form>
+
+<section class="card list-card" aria-labelledby="results-title">
+  <h2 id="results-title" class="sr-only">Patients found</h2>
+  <p class="muted small" role="status">
+    {% if page.paginator.count %}{{ page.paginator.count }} patient{{ page.paginator.count|pluralize }}{% if q %} matching &ldquo;{{ q }}&rdquo;{% endif %}{% else %}No patients found{% if q %} matching &ldquo;{{ q }}&rdquo;{% endif %}.{% endif %}
+  </p>
+  {% if page.object_list %}
+    <div class="table-scroll">
+      <table class="data-table patient-table">
+        <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Age</th><th scope="col">Gender</th><th scope="col">Blood</th><th scope="col">Contact</th><th scope="col">Registered</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {% for p in page.object_list %}
+            <tr>
+              <th scope="row"><a href="{% url 'patients:patient-detail' patient_id=p.patient_id %}">{{ p.patient_id }}</a></th>
+              <td><a href="{% url 'patients:patient-detail' patient_id=p.patient_id %}">{{ p.name }}</a></td>
+              <td>{{ p.age }}</td><td>{{ p.gender }}</td><td>{{ p.blood_group }}</td><td>{{ p.contact }}</td>
+              <td>{{ p.registration_date|date:"j M Y" }}</td>
+              <td><span class="status-chip status-{{ p.status|lower }}">{{ p.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="pager" aria-label="Pages">
+        {% if page.has_previous %}<a class="pill-button" href="?{{ keep }}{% if keep %}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span class="muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="pill-button" href="?{{ keep }}{% if keep %}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

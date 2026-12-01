@@ -1,0 +1,26 @@
+/* The Admissions pages. Shares tables, forms and chips with patients.css; tabs come from reports.css. */
+
+.tabs { display: flex; gap: 4px; margin: 0 0 14px; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-soft); width: fit-content; max-width: 100%; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 8px 18px; border-radius: 999px; color: var(--text-muted); text-decoration: none; white-space: nowrap; font-size: 0.92rem; }
+.tab:hover { background: var(--surface-hover); }
+.tab.is-active { background: var(--nav-active-bg); color: var(--nav-active-text); }
+
+.bed-counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.status-chip.bed-occupied { color: var(--series-blue); }
+.status-chip.bed-available { color: var(--positive); }
+.status-chip.bed-maintenance { color: var(--warning); }
+
+.ward { margin-bottom: clamp(12px, 1.1vw, 24px); }
+.bed-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.bed-card { display: grid; gap: 6px; align-content: start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-small); background: var(--surface-soft); }
+.bed-card p { margin: 0; }
+.bed-card.bed-occupied { border-color: color-mix(in srgb, var(--series-blue) 50%, var(--border)); }
+.bed-card.bed-available { border-color: color-mix(in srgb, var(--positive) 50%, var(--border)); }
+.bed-card.bed-maintenance { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); }
+.bed-card a { color: var(--text); }
+.bed-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bed-card form { margin: 0; }
+
+.preview { padding: 12px 16px; margin: 0; background: var(--surface-soft); }
+.bed-card .status-chip { color: var(--text); }

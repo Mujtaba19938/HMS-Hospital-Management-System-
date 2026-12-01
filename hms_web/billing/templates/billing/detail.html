@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ inv.invoice_id }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/billing.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb no-print"><a href="{% url 'billing:invoice-list' %}">&larr; All invoices</a></p>
+<div class="page-head overview-head">
+  <div>
+    <h1 class="page-title">Invoice {{ inv.invoice_id }}</h1>
+    <p class="muted"><span class="status-chip pay-{{ state|slugify }}">{{ state }}</span> {{ inv.date|date:"j M Y" }} &middot; <a href="{% url 'patients:patient-detail' patient_id=inv.patient.patient_id %}">{{ inv.patient.name }}</a> ({{ inv.patient.patient_id }})</p>
+  </div>
+  <div class="toolbar no-print"><button type="button" class="pill-button" onclick="window.print()">Print</button></div>
+</div>
+
+<div class="profile-grid">
+  <section class="card report-block" aria-labelledby="items-title">
+    <h2 id="items-title" class="block-title">Charges</h2>
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th scope="col">Type</th><th scope="col">Description</th><th scope="col" class="amount">Qty</th><th scope="col" class="amount">Unit price</th><th scope="col" class="amount">Amount</th></tr></thead>
+      <tbody>{% for i in items %}<tr><th scope="row">{{ i.charge_type }}</th><td class="wrap">{{ i.description }}{% if i.source %} <span class="muted small">(automatic)</span>{% endif %}</td><td class="amount">{{ i.quantity }}</td><td class="amount">{{ i.unit_price|floatformat:2 }}</td><td class="amount">{{ i.amount|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd>Rs {{ inv.subtotal|floatformat:2 }}</dd></div>
+      <div><dt>Discount</dt><dd>Rs {{ inv.discount|floatformat:2 }}</dd></div>
+      <div class="grand"><dt>Total</dt><dd>Rs {{ inv.total|floatformat:2 }}</dd></div>
+      <div><dt>Paid</dt><dd>Rs {{ inv.paid_sum|floatformat:2 }}</dd></div>
+      <div class="grand"><dt>Still owed</dt><dd>Rs {{ balance|floatformat:2 }}</dd></div>
+    </dl>
+  </section>
+
+  <div class="stack">
+    <section class="card report-block" aria-labelledby="pay-title">
+      <h2 id="pay-title" class="block-title">Payments</h2>
+      {% if payments %}
+        <div class="table-scroll"><table class="data-table">
+          <thead><tr><th scope="col">ID</th><th scope="col">Date</th><th scope="col">Method</th><th scope="col" class="amount">Amount</th><th scope="col">By</th></tr></thead>
+          <tbody>{% for p in payments %}<tr><th scope="row">{{ p.payment_id }}</th><td>{{ p.date|date:"j M Y" }}</td><td>{{ p.method }}</td><td class="amount">{{ p.amount|floatformat:2 }}</td><td>{{ p.recorded_by.username|default:"&mdash;" }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      {% else %}<p class="empty-note">No payments yet.</p>{% endif %}
+    </section>
+
+    {% if balance > 0 %}
+      <section class="card report-block no-print" aria-labelledby="new-pay-title">
+        <h2 id="new-pay-title" class="block-title">Record a payment</h2>
+        <p class="muted small">This only records the payment method; no real payment is taken.</p>
+        <form method="post" action="{% url 'billing:payment-new' invoice_id=inv.invoice_id %}" class="inline-form" novalidate>
+          {% csrf_token %}
+          {% if form.errors %}<div class="alert alert-error" role="alert"><p><strong>{% if form.non_field_errors %}{% for e in form.non_field_errors %}{{ e }} {% endfor %}{% else %}Please fix the highlighted field{{ form.errors|length|pluralize }}.{% endif %}</strong></p></div>{% endif %}
+          <div class="field{% if form.amount.errors %} has-error{% endif %}"><label for="id_amount">Amount (Rs)</label>
+            <input type="number" name="amount" id="id_amount" step="0.01" min="0.01" max="{{ balance|stringformat:'.2f' }}" value="{{ form.amount.value|default_if_none:''|default:balance|stringformat:'s' }}" inputmode="decimal"{% if form.amount.errors %} aria-invalid="true" aria-describedby="amount-error"{% endif %}>
+            <p class="hint">Up to the outstanding Rs {{ balance|floatformat:2 }}.</p>
+            {% for e in form.amount.errors %}<p class="field-error" id="amount-error">{{ e }}</p>{% endfor %}</div>
+          <div class="field{% if form.method.errors %} has-error{% endif %}"><label for="id_method">Method</label>
+            <select name="method" id="id_method"{% if form.method.errors %} aria-invalid="true" aria-describedby="method-error"{% endif %}>{% for value, label in form.fields.method.choices %}<option value="{{ value }}"{% if form.method.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            {% for e in form.method.errors %}<p class="field-error" id="method-error">{{ e }}</p>{% endfor %}</div>
+          <div class="field{% if form.date.errors %} has-error{% endif %}"><label for="id_date">Date</label>
+            <input type="date" name="date" id="id_date" value="{{ form.date.value|default:''|stringformat:'s' }}"{% if form.date.errors %} aria-invalid="true" aria-describedby="date-error"{% endif %}>
+            {% for e in form.date.errors %}<p class="field-error" id="date-error">{{ e }}</p>{% endfor %}</div>
+          <button class="button button-primary" type="submit">Record payment</button>
+        </form>
+      </section>
+    {% else %}
+      <p class="card report-block rx-done no-print">This invoice is fully paid.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Emergency - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/emergency.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head overview-head">
+  <h1 class="page-title">Emergency</h1>
+  <div class="toolbar">
+    <a class="pill-button" href="{% url 'emergency:case-list' %}">All cases</a>
+    <a class="pill-button pill-primary" href="{% url 'emergency:case-new' %}">+ Register case</a>
+  </div>
+</div>
+
+<p class="sim-note" role="note">This is a practice simulation. The priority is what staff chose when registering; it is not a medical triage decision.</p>
+
+<section class="card list-card" aria-labelledby="queue-title">
+  <div class="queue-head">
+    <h2 id="queue-title" class="block-title">Queue</h2>
+    <ul class="priority-counts" aria-label="Open cases by priority">
+      {% for p, n in counts.items %}<li><span class="prio-chip prio-{{ p|slugify }}">{{ p }}</span> {{ n }}</li>{% endfor %}
+    </ul>
+  </div>
+  <p class="muted small" role="status">{{ rows|length }} open case{{ rows|length|pluralize }}. Most urgent first, then earliest arrival.</p>
+  {% if rows %}
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th scope="col">#</th><th scope="col">Case</th><th scope="col">Priority</th><th scope="col">Patient</th><th scope="col">Reason</th><th scope="col">Arrived</th><th scope="col">Waiting</th><th scope="col">Status</th><th scope="col">Doctor</th></tr></thead>
+      <tbody>
+        {% for c in rows %}
+          <tr class="queue-row prio-row-{{ c.priority|slugify }}">
+            <td>{{ forloop.counter }}</td>
+            <th scope="row"><a href="{% url 'emergency:case-detail' case_id=c.case_id %}">{{ c.case_id }}</a></th>
+            <td><span class="prio-chip prio-{{ c.priority|slugify }}">{{ c.priority }}</span></td>
+            <td>{% if c.patient %}<a href="{% url 'patients:patient-detail' patient_id=c.patient.patient_id %}">{{ c.patient_name }}</a> <span class="muted small">{{ c.patient.patient_id }}</span>{% else %}{{ c.patient_name }} <span class="muted small">walk-in</span>{% endif %}</td>
+            <td class="wrap">{{ c.reason }}</td>
+            <td>{{ c.arrival_time|date:"j M Y, H:i" }}</td>
+            <td>{{ c.waited }}</td>
+            <td><span class="status-chip case-{{ c.status|slugify }}">{{ c.status }}</span></td>
+            <td>{{ c.doctor.name|default:"&mdash;" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}<p class="empty-note">No open cases. The queue is empty.</p>{% endif %}
+</section>
+{% endblock %}

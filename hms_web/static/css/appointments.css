@@ -1,0 +1,20 @@
+/* The Appointments pages. Shares table, form and chip styles with patients.css. */
+
+.quick { margin-bottom: 14px; flex-wrap: wrap; }
+.appt-booked { color: var(--series-blue); }
+.appt-checked-in { color: var(--warning); }
+.appt-completed { color: var(--positive); }
+.appt-cancelled, .appt-no-show { color: var(--negative); }
+.data-table td a { color: var(--text); }
+.data-table .muted { margin-left: 4px; }
+
+.slot-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; min-height: 1.5em; color: var(--text-muted); font-size: 0.85rem; }
+.slot-button {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+  color: var(--text); font: inherit; font-size: 0.85rem; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.slot-button:hover { background: var(--surface-hover); }
+.slot-button.is-active { background: var(--nav-active-bg); color: var(--nav-active-text); border-color: transparent; }
+
+.timeline { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.timeline li::marker { color: var(--text-muted); }

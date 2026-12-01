@@ -1,0 +1,26 @@
+<section class="card widget widget-insights" id="card-insights" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-insights" data-widget="insights" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <span class="insight-badge" id="title-insights"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg> Insights</span>
+
+  {% if w.empty %}
+    <div class="insight-body"><p class="insight-headline">All clear</p><p class="insight-text">Nothing needs your attention right now.</p></div>
+  {% else %}
+    <div class="insight-slides" data-count="{{ w.count }}">
+      {% for slide in w.slides %}
+        <div class="insight-slide tone-{{ slide.tone }}{% if forloop.first %} is-current{% endif %}" data-index="{{ forloop.counter0 }}"{% if not forloop.first %} hidden{% endif %}>
+          <p class="insight-headline">{{ slide.headline }}</p>
+          <p class="insight-text">{{ slide.text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+    {% if w.count > 1 %}
+      <div class="insight-progress" role="group" aria-label="Choose an insight">
+        {% for slide in w.slides %}
+          <button type="button" class="insight-step{% if forloop.first %} is-current{% endif %}" data-index="{{ forloop.counter0 }}"
+                  aria-label="Insight {{ forloop.counter }} of {{ w.count }}"{% if forloop.first %} aria-current="true"{% endif %}><span></span></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <ul class="sr-only">{% for slide in w.slides %}<li>{{ slide.headline }} {{ slide.text }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>

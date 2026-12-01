@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}New invoice - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/billing.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1 class="page-title">New invoice</h1></div>
+<form method="get" action="{% url 'billing:invoice-new' %}" class="card patient-form stack" novalidate>
+  <p>Step 1 of 2. Enter the patient. The next page shows the charges already collected for them, ready to invoice.</p>
+  <div class="field{% if form.errors %} has-error{% endif %}">
+    <label for="id_patient_id">Patient ID <span class="req" aria-hidden="true">*</span></label>
+    <input type="text" name="patient" id="id_patient_id" maxlength="10" autocomplete="off" placeholder="for example P001" autofocus value="{{ form.data.patient|default:'' }}"{% if form.errors %} aria-invalid="true" aria-describedby="patient-error"{% endif %}>
+    <p class="hint">Find the ID on the Patients page.</p>
+    {% if form.errors %}<p class="field-error" id="patient-error" role="alert">Patient not found.</p>{% endif %}
+  </div>
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">Continue</button>
+    <a class="button button-quiet" href="{% url 'billing:invoice-list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

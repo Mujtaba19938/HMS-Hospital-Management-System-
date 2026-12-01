@@ -1,0 +1,192 @@
+/* Layout and components for the HMS dashboard. Colours come from tokens.css only. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+a { color: inherit; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: 16px; top: -48px; z-index: 20;
+  padding: 10px 14px; border-radius: var(--radius-small);
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+}
+.skip-link:focus { top: 12px; }
+
+.muted { color: var(--text-muted); }
+.eyebrow { margin-bottom: 4px; color: var(--text-muted); font-size: 0.85rem; }
+
+/* Text for screen readers only: every chart has its numbers written out in a table this way. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------------------------------------------ header */
+
+.site-header {
+  display: flex; align-items: center; gap: 16px;
+  max-width: 1280px; margin: 0 auto; padding: 16px 24px;
+}
+
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 1.15rem; }
+.brand-mark {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 10px; background: var(--accent); color: var(--accent-text); font-weight: 700;
+}
+
+.main-nav { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.nav-list { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.nav-list::-webkit-scrollbar { display: none; }
+
+.nav-link {
+  display: block; padding: 8px 16px; border-radius: 999px;
+  text-decoration: none; white-space: nowrap; font-size: 0.95rem;
+  transition: background-color 0.15s ease;
+}
+a.nav-link:hover { background: var(--surface-hover); }
+.nav-link[aria-current="page"] { background: var(--nav-active-bg); color: var(--nav-active-text); }
+.nav-link.is-disabled { color: var(--text-muted); opacity: 0.7; cursor: not-allowed; }
+
+.header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+
+.icon-button {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: var(--surface); color: var(--text); cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.icon-button:hover { background: var(--surface-hover); }
+
+/* The toggle shows the icon of the theme you would switch to: the moon in light, the sun in dark. */
+.icon-sun { display: none; }
+:root[data-theme="dark"] .icon-moon { display: none; }
+:root[data-theme="dark"] .icon-sun { display: inline; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-moon { display: none; }
+  :root:not([data-theme="light"]) .icon-sun { display: inline; }
+}
+
+a.icon-button { text-decoration: none; }
+.bell { position: relative; }
+.bell-dot {
+  position: absolute; top: 8px; right: 9px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--negative); border: 2px solid var(--surface);
+}
+
+.user-menu { position: relative; }
+.user-menu summary { list-style: none; cursor: pointer; }
+.user-menu summary::-webkit-details-marker { display: none; }
+.avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-text); font-weight: 600; font-size: 0.9rem; user-select: none;
+}
+.menu-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; min-width: 200px; padding: 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-small); box-shadow: var(--shadow);
+}
+.menu-name { margin-bottom: 0; font-weight: 600; }
+.menu-role { margin-bottom: 12px; color: var(--text-muted); font-size: 0.9rem; }
+
+/* -------------------------------------------------------------------- page */
+
+.page { max-width: 1280px; margin: 0 auto; padding: 8px 24px 56px; }
+.page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 8px 0 20px; }
+.page-title { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 500; letter-spacing: -0.02em; }
+.badge {
+  display: inline-block; padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); font-size: 0.85rem; color: var(--text-muted);
+}
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.note-card { max-width: 720px; padding: 28px; }
+.note-card h2 { font-size: 1.25rem; font-weight: 600; }
+.note-card .page-title { margin-bottom: 14px; font-size: clamp(1.5rem, 3.5vw, 2rem); font-weight: 600; }
+.note-card p:last-child { margin-bottom: 0; }
+.plain-list { margin: 0 0 4px; padding-left: 20px; }
+.plain-list li { margin-bottom: 6px; }
+
+/* ------------------------------------------------------------- forms, buttons */
+
+.stack { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 0.9rem; font-weight: 500; }
+.field input {
+  width: 100%; padding: 11px 14px; font: inherit; color: var(--text);
+  background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-small);
+}
+.field input:focus-visible { outline-offset: 0; border-color: var(--focus); }
+
+.button {
+  display: inline-block; padding: 11px 20px; border: 1px solid transparent; border-radius: 999px;
+  font: inherit; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer;
+}
+.button-primary { background: var(--nav-active-bg); color: var(--nav-active-text); }
+.button-primary:hover { opacity: 0.88; }
+.button-quiet { width: 100%; background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+.button-quiet:hover { background: var(--surface-hover); }
+
+.alert { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-small); }
+.alert p { margin: 0; }
+.alert p + p { margin-top: 4px; }
+.alert-error { background: var(--error-bg); border-color: var(--error-border); }
+
+/* --------------------------------------------------------------------- login */
+
+.auth { display: grid; place-items: center; min-height: 100vh; padding: 24px 16px; }
+.auth-card { width: min(420px, 100%); padding: 28px; }
+.auth-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.auth-title { margin-bottom: 4px; font-size: 1.8rem; font-weight: 600; }
+
+.demo-hint { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.9rem; }
+.demo-hint summary { cursor: pointer; color: var(--text-muted); }
+.demo-hint table { width: 100%; margin-top: 10px; border-collapse: collapse; }
+.demo-hint th, .demo-hint td { padding: 4px 8px 4px 0; text-align: left; }
+.demo-hint th { font-weight: 500; color: var(--text-muted); }
+
+/* On big screens everything written in rem grows a little, so cards that fill a large window do not look empty. */
+@media (min-width: 1900px) { html { font-size: 112.5%; } }
+@media (min-width: 2400px) { html { font-size: 131%; } }
+@media (min-width: 3200px) { html { font-size: 150%; } }
+
+/* ------------------------------------------------------- full-screen pages (the Overview) */
+/* No fixed maximum width: the page uses the whole window, with side padding that grows gently with it. */
+
+body.is-wide { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body.is-wide .site-header { max-width: none; width: 100%; padding-inline: clamp(16px, 2.2vw, 40px); }
+.page-wide {
+  flex: 1; display: flex; flex-direction: column; width: 100%; min-width: 0;
+  padding: 8px clamp(16px, 2.2vw, 40px) clamp(24px, 3vh, 48px);
+}
+.page-wide > [data-overview] { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* --------------------------------------------------------------- small screens */
+
+@media (max-width: 760px) {
+  .site-header { flex-wrap: wrap; padding: 12px 16px; row-gap: 10px; }
+  .main-nav { order: 3; flex-basis: 100%; justify-content: flex-start; }
+  .page { padding: 4px 16px 40px; }
+  .page-wide { padding-inline: 16px; }
+  .note-card { padding: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

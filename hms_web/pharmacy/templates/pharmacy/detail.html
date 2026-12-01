@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ m.name }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/pharmacy.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'pharmacy:medicine-list' %}">&larr; All medicines</a></p>
+<div class="page-head overview-head">
+  <div>
+    <h1 class="page-title">{{ m.name }}</h1>
+    <p class="muted">{{ m.medicine_id }} &middot; {{ m.category }} {% for text, kind in tags %}<span class="tag tag-{{ kind }}">{{ text }}</span>{% endfor %}</p>
+  </div>
+  <div class="toolbar"><a class="pill-button" href="{% url 'pharmacy:medicine-edit' medicine_id=m.medicine_id %}">Edit</a></div>
+</div>
+
+<div class="profile-grid">
+  <section class="card report-block" aria-labelledby="facts-title">
+    <h2 id="facts-title" class="block-title">Details</h2>
+    <dl class="facts">
+      <div><dt>In stock</dt><dd class="num">{{ m.quantity }}</dd></div>
+      <div><dt>Price</dt><dd class="num">Rs {{ m.price|floatformat:2 }}</dd></div>
+      <div><dt>Expires</dt><dd>{{ m.expiry_date|date:"j M Y" }}</dd></div>
+      <div><dt>Supplier</dt><dd>{{ m.supplier|default:"&mdash;" }}</dd></div>
+    </dl>
+    <p class="muted small">The quantity changes only through Add stock and Issue, and each change is recorded below.</p>
+  </section>
+
+  <div class="action-grid">
+    <section class="card report-block" aria-labelledby="stock-title">
+      <h2 id="stock-title" class="block-title">Add stock</h2>
+      <form method="post" action="{% url 'pharmacy:medicine-stock' medicine_id=m.medicine_id %}" class="inline-form" novalidate>
+        {% csrf_token %}
+        <div class="field{% if stock_form.errors %} has-error{% endif %}">
+          <label for="stock-qty">Units received</label>
+          <input type="number" name="quantity" id="stock-qty" min="1" inputmode="numeric" value="{{ stock_form.quantity.value|default:'' }}"{% if stock_form.errors %} aria-invalid="true" aria-describedby="stock-error"{% endif %}>
+          {% for error in stock_form.quantity.errors %}<p class="field-error" id="stock-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="button button-primary" type="submit">Add stock</button>
+      </form>
+    </section>
+
+    <section class="card report-block" aria-labelledby="issue-title">
+      <h2 id="issue-title" class="block-title">Issue (authorized sale)</h2>
+      {% if expired %}<p class="field-error">This medicine expired on {{ m.expiry_date|date:"j M Y" }} and cannot be issued.</p>{% endif %}
+      <form method="post" action="{% url 'pharmacy:medicine-issue' medicine_id=m.medicine_id %}" class="inline-form" novalidate>
+        {% csrf_token %}
+        <div class="field{% if issue_form.errors %} has-error{% endif %}">
+          <label for="issue-qty">Units to issue</label>
+          <input type="number" name="quantity" id="issue-qty" min="1" inputmode="numeric" value="{{ issue_form.quantity.value|default:'' }}"{% if issue_form.errors %} aria-invalid="true" aria-describedby="issue-error"{% endif %}>
+          {% for error in issue_form.quantity.errors %}<p class="field-error" id="issue-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="button button-primary" type="submit"{% if expired %} disabled{% endif %}>Issue</button>
+      </form>
+      <p class="muted small">For a prescription, use the <a href="{% url 'pharmacy:prescriptions' %}">Prescriptions</a> tab so the line is marked dispensed.</p>
+    </section>
+  </div>
+</div>
+
+<section class="card report-block" aria-labelledby="moves-title">
+  <h2 id="moves-title" class="block-title">Stock movements</h2>
+  {% if movements %}
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th scope="col">ID</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Quantity</th><th scope="col">Balance after</th><th scope="col">Unit price</th><th scope="col">Reference</th><th scope="col">By</th></tr></thead>
+      <tbody>{% for mv in movements %}<tr><th scope="row">{{ mv.movement_id }}</th><td>{{ mv.date|date:"j M Y" }}</td><td>{{ mv.kind }}</td><td class="num">{{ mv.quantity }}</td><td class="num">{{ mv.balance_after }}</td><td class="num">Rs {{ mv.unit_price|floatformat:2 }}</td><td>{{ mv.reference|default:"&mdash;" }}</td><td>{{ mv.performed_by.username|default:"&mdash;" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="muted small">The latest 50 movements.</p>
+  {% else %}<p class="empty-note">No movements yet.</p>{% endif %}
+</section>
+{% endblock %}

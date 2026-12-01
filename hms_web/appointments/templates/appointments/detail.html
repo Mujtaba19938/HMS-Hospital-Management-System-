@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ a.appointment_id }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/appointments.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'appointments:appointment-list' %}">&larr; All appointments</a></p>
+<div class="page-head overview-head">
+  <div>
+    <h1 class="page-title">Appointment {{ a.appointment_id }}</h1>
+    <p class="muted"><span class="status-chip appt-{{ a.status|slugify }}">{{ a.status }}</span></p>
+  </div>
+  <div class="toolbar">
+    {% if can_reschedule %}<a class="pill-button" href="{% url 'appointments:appointment-reschedule' appointment_id=a.appointment_id %}">Reschedule</a>{% endif %}
+    {% for action in actions %}
+      <form method="post" action="{% url 'appointments:appointment-action' appointment_id=a.appointment_id action=action.key %}">{% csrf_token %}
+        <button class="pill-button{% if action.key == 'cancel' or action.key == 'no-show' %} pill-quiet{% endif %}" type="submit">{{ action.label }}</button>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="profile-grid">
+  <section class="card report-block" aria-labelledby="when-title">
+    <h2 id="when-title" class="block-title">Details</h2>
+    <dl class="facts">
+      <div><dt>Date</dt><dd>{{ a.date|date:"l j F Y" }}</dd></div>
+      <div><dt>Time</dt><dd>{{ a.slot|time:"H:i" }}</dd></div>
+      <div><dt>Patient</dt><dd><a href="{% url 'patients:patient-detail' patient_id=a.patient.patient_id %}">{{ a.patient.name }}</a> ({{ a.patient.patient_id }})</dd></div>
+      <div><dt>Doctor</dt><dd>{{ a.doctor.name }}, {{ a.doctor.specialization }}</dd></div>
+      {% if visit_record %}<div><dt>Visit record</dt><dd>{{ visit_record.record_id }} ({{ visit_record.status }})</dd></div>{% endif %}
+    </dl>
+  </section>
+
+  <section class="card report-block" aria-labelledby="hist-title">
+    <h2 id="hist-title" class="block-title">History</h2>
+    <ol class="timeline">{% for line in a.history %}<li>{{ line }}</li>{% empty %}<li class="muted">No history.</li>{% endfor %}</ol>
+  </section>
+</div>
+{% endblock %}

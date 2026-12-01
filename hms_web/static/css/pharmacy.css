@@ -1,0 +1,25 @@
+/* The Pharmacy pages. Shares tables, forms and chips with patients.css; tabs come from dashboard.css. */
+
+.stock-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.stock-chips a { text-decoration: none; }
+.tag { display: inline-block; margin-right: 4px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.75rem; font-weight: 500; background: var(--surface-soft); }
+.tag-bad { color: var(--negative); }
+.tag-warn { color: var(--warning); }
+.num { font-variant-numeric: tabular-nums; }
+
+.action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(12px, 1.1vw, 24px); margin-bottom: clamp(12px, 1.1vw, 24px); }
+.inline-form { display: grid; gap: 10px; }
+.inline-form .field input, .inline-form .field select {
+  width: 100%; min-height: 42px; padding: 8px 12px; font: inherit; color: var(--text);
+  background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-small);
+}
+.inline-form .button { width: auto; justify-self: start; }
+
+.rx-line { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--border); }
+.rx-line:first-of-type { border-top: 0; }
+.rx-line h3 { margin: 0; font-size: 1rem; }
+.rx-line .inline-form { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+.rx-done { color: var(--positive); font-weight: 500; }
+.lookup { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; padding: 14px 16px; margin-bottom: 16px; }
+.lookup label { display: grid; gap: 4px; font-size: 0.8rem; color: var(--text-muted); }
+.lookup input { min-height: 42px; padding: 8px 12px; font: inherit; color: var(--text); background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-small); }

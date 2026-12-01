@@ -1,0 +1,40 @@
+<section class="card widget widget-dots" id="card-{{ key }}" data-span="{{ span }}" data-rows="{{ rows }}" aria-labelledby="title-{{ key }}" data-widget="{{ key }}" tabindex="-1">
+  {% include "dashboard/widgets/_tools.html" %}
+  <header class="widget-head">
+    <h2 class="widget-title" id="title-{{ key }}">{{ w.title }}</h2>
+  </header>
+
+  {% if w.empty %}
+    <p class="empty-note">None in this period.</p>
+  {% else %}
+    <div class="dots-row">
+      <p class="big-number">{{ w.total_text }}</p>
+
+      <div class="dots-chart dots-{{ w.colour }}"{% if w.peak_index != None %} style="--peak: {{ w.peak_index }}"{% endif %}>
+        <span class="peak-label">{{ w.peak_text }}</span>
+        <div class="dots-columns" aria-hidden="true">
+          {% for col in w.columns %}
+            <div class="dots-col{% if col.peak %} is-peak{% endif %}" title="{{ col.day }}: {{ col.count }}">
+              {% for dot in col.dots %}<span class="dot"></span>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <div class="dots-days" aria-hidden="true">{% for col in w.columns %}<span>{{ col.initial }}</span>{% endfor %}</div>
+      </div>
+
+      <div class="dots-delta">
+        <span class="muted small">vs {{ w.compare_short }}</span>
+        <span class="delta-number trend-{{ w.trend }}">{{ w.delta_text }}</span>
+        {% if w.delta_pct_text %}<span class="muted small">{{ w.delta_pct_text }}</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="sr-only">
+      <table>
+        <caption>{{ w.title }} by weekday ({{ w.previous_text }} in the {{ w.compare_short }})</caption>
+        <thead><tr><th scope="col">Weekday</th><th scope="col">Count</th></tr></thead>
+        <tbody>{% for col in w.columns %}<tr><th scope="row">{{ col.day }}</th><td>{{ col.count }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>

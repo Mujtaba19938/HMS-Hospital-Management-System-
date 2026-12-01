@@ -1,0 +1,84 @@
+{% extends "dashboard/home/base.html" %}
+
+{% block title %}My health record - HMS Dashboard{% endblock %}
+
+{% block home %}
+<dl class="kpis" aria-label="At a glance">
+  <div class="kpi card"><dt>Upcoming appointments</dt><dd>{{ upcoming|length }}</dd></div>
+  <div class="kpi card"><dt>Prescriptions</dt><dd>{{ prescriptions|length }}</dd></div>
+  <div class="kpi card{% if owed %} is-warning{% endif %}"><dt>Still to pay</dt><dd>Rs {{ owed|floatformat:"2g" }}</dd></div>
+  {% if admission %}<div class="kpi card"><dt>Admitted since</dt><dd>{{ admission.admission_date|date:"j M" }} <small>bed {{ admission.bed.bed_id }}</small></dd></div>{% endif %}
+</dl>
+
+<div class="home-grid">
+  <section class="card report-block" aria-labelledby="profile-title">
+    <h2 id="profile-title" class="block-title">My profile</h2>
+    <dl class="facts">
+      <div><dt>Patient ID</dt><dd>{{ patient.patient_id }}</dd></div>
+      <div><dt>Name</dt><dd>{{ patient.name }}</dd></div>
+      <div><dt>Age</dt><dd>{{ patient.age }}</dd></div>
+      <div><dt>Gender</dt><dd>{{ patient.gender }}</dd></div>
+      <div><dt>Blood group</dt><dd>{{ patient.blood_group }}</dd></div>
+      <div><dt>Contact</dt><dd>{{ patient.contact }}</dd></div>
+      <div><dt>Emergency contact</dt><dd>{{ patient.emergency_contact|default:"&mdash;" }}</dd></div>
+      <div><dt>Registered</dt><dd>{{ patient.registration_date|date:"j M Y" }}</dd></div>
+    </dl>
+    {% if patient.address %}<p class="small"><span class="muted">Address:</span> {{ patient.address }}</p>{% endif %}
+    <p class="muted small">To change any of these, please ask the reception desk.</p>
+  </section>
+
+  <section class="card report-block" aria-labelledby="appt-title">
+    <h2 id="appt-title" class="block-title">My appointments</h2>
+    {% if upcoming %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Doctor</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for a in upcoming %}<tr><th scope="row">{{ a.date|date:"D j M Y" }}</th><td>{{ a.slot|time:"H:i" }}</td><td>{{ a.doctor.name }} <span class="muted small">{{ a.doctor.specialization }}</span></td><td><span class="status-chip appt-{{ a.status|slugify }}">{{ a.status }}</span></td></tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="empty-note">No upcoming appointments. The reception desk can book one for you.</p>{% endif %}
+    {% if past %}
+      <h3 class="small muted">Earlier</h3>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Doctor</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for a in past %}<tr><th scope="row">{{ a.date|date:"j M Y" }}, {{ a.slot|time:"H:i" }}</th><td>{{ a.doctor.name }}</td><td><span class="status-chip appt-{{ a.status|slugify }}">{{ a.status }}</span></td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if past_total > past|length %}<p class="more">Showing the latest {{ past|length }} of {{ past_total }}.</p>{% endif %}
+    {% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="rx-title">
+    <h2 id="rx-title" class="block-title">My prescriptions</h2>
+    {% if prescriptions %}
+      <ul class="rx-list">
+        {% for rx in prescriptions %}
+          <li>
+            <h3>{{ rx.id }} &middot; visit on {{ rx.visit_date|date:"j M Y" }} with {{ rx.doctor }}</h3>
+            <div class="table-scroll"><table class="data-table">
+              <thead><tr><th scope="col">Medicine</th><th scope="col">Dosage</th><th scope="col">How often</th><th scope="col">For</th><th scope="col">Notes</th><th scope="col">Pharmacy</th></tr></thead>
+              <tbody>{% for line in rx.items %}<tr>
+                <th scope="row">{{ line.item.medicine }}</th><td>{{ line.item.dosage }}</td><td>{{ line.item.frequency }}</td><td>{{ line.item.duration }}</td>
+                <td class="wrap">{{ line.item.instructions|default:"&mdash;" }}</td>
+                <td>{% if line.dispensed %}<span class="done">Dispensed</span>{% else %}<span class="pending">Not yet collected</span>{% endif %}</td>
+              </tr>{% endfor %}</tbody>
+            </table></div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="empty-note">You have no prescriptions.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="bills-title">
+    <h2 id="bills-title" class="block-title">My bills</h2>
+    {% if bills %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col" class="amount">Total</th><th scope="col" class="amount">Paid</th><th scope="col" class="amount">Still owed</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for b in bills %}<tr>
+          <th scope="row">{{ b.invoice.invoice_id }}</th><td>{{ b.invoice.date|date:"j M Y" }}</td>
+          <td class="amount">{{ b.invoice.total|floatformat:2 }}</td><td class="amount">{{ b.paid|floatformat:2 }}</td><td class="amount">{{ b.balance|floatformat:2 }}</td>
+          <td><span class="status-chip pay-{{ b.state|slugify }}">{{ b.state }}</span></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="more muted small">Amounts in rupees (Rs). Payments are made at the reception desk.</p>
+    {% else %}<p class="empty-note">You have no bills.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

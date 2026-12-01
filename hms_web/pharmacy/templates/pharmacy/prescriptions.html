@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Prescriptions - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/pharmacy.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1 class="page-title">Prescriptions</h1></div>
+
+{% if can_dispense %}
+<nav class="tabs" aria-label="Pharmacy">
+  <a class="tab" href="{% url 'pharmacy:medicine-list' %}">Medicines</a>
+  <a class="tab is-active" href="{% url 'pharmacy:prescriptions' %}" aria-current="page">Prescriptions</a>
+</nav>
+{% endif %}
+
+<form class="card lookup" method="get" action="{% url 'pharmacy:prescriptions' %}" role="search">
+  <label>Prescription ID
+    <input type="search" name="code" value="{{ code }}" placeholder="for example RX001" maxlength="10" autocomplete="off">
+  </label>
+  <button class="button button-primary" type="submit">Open</button>
+</form>
+
+<section class="card list-card" aria-labelledby="recent-title">
+  <h2 id="recent-title" class="block-title">Recent finished prescriptions</h2>
+  <p class="muted small">Only prescriptions from completed visit records can be dispensed. Drafts are not shown.</p>
+  {% if recent %}
+    <div class="table-scroll"><table class="data-table">
+      <thead><tr><th scope="col">Prescription</th><th scope="col">Visit</th><th scope="col">Patient</th><th scope="col">Doctor</th></tr></thead>
+      <tbody>{% for rx in recent %}<tr><th scope="row"><a href="{% url 'pharmacy:prescription' prescription_id=rx.prescription_id %}">{{ rx.prescription_id }}</a></th><td>{{ rx.record.visit_date|date:"j M Y" }}</td><td>{{ rx.record.patient.name }}</td><td>{{ rx.record.doctor.name }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  {% else %}<p class="empty-note">No finished prescriptions yet.</p>{% endif %}
+</section>
+{% endblock %}

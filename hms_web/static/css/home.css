@@ -1,0 +1,36 @@
+/* The role home pages (Doctor, Receptionist, Pharmacist, Patient). Tables, facts and chips come from patients.css,
+   priority chips from emergency.css. Each status is written out in words; colour only adds to it. */
+
+.home-head .muted { margin: 4px 0 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: clamp(10px, 1vw, 20px); margin: 0 0 clamp(12px, 1.1vw, 24px); }
+.kpi { padding: 16px 18px; text-decoration: none; color: inherit; display: block; }
+.kpi dt { color: var(--text-muted); font-size: 0.85rem; }
+.kpi dd { margin: 4px 0 0; font-size: clamp(1.5rem, 2.2vw, 2.2rem); font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi dd small { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; letter-spacing: 0; }
+.kpi.is-warning dd { color: var(--warning); }
+.kpi.is-bad dd { color: var(--negative); }
+
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(12px, 1.1vw, 24px); align-items: start; }
+.home-grid .wide { grid-column: 1 / -1; }
+.block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.block-head .block-title { margin-bottom: 8px; }
+.block-head a { font-size: 0.9rem; color: var(--text-muted); }
+.more { margin: 10px 0 0; font-size: 0.9rem; }
+.more a { color: var(--text-muted); }
+
+.appt-booked { color: var(--series-blue); }
+.appt-checked-in { color: var(--warning); }
+.appt-completed { color: var(--positive); }
+.appt-cancelled, .appt-no-show { color: var(--negative); }
+.pay-paid { color: var(--positive); }
+.pay-unpaid { color: var(--negative); }
+.pay-partially-paid { color: var(--warning); }
+.amount { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+.rx-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.rx-list > li { padding-top: 12px; border-top: 1px solid var(--border); min-width: 0; }   /* let the table scroll inside, not widen the page */
+.home-grid > * { min-width: 0; }
+.rx-list > li:first-child { padding-top: 0; border-top: 0; }
+.rx-list h3 { margin: 0 0 6px; font-size: 0.98rem; }
+.done { color: var(--positive); }
+.pending { color: var(--warning); }

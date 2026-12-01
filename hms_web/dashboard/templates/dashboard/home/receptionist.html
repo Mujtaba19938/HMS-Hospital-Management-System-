@@ -1,0 +1,79 @@
+{% extends "dashboard/home/base.html" %}
+
+{% block home_actions %}<a class="pill-button" href="{% url 'patients:patient-new' %}">+ Register patient</a><a class="pill-button" href="{% url 'appointments:appointment-new' %}">+ Book appointment</a><a class="pill-button pill-primary" href="{% url 'emergency:case-new' %}">+ Emergency case</a>{% endblock %}
+
+{% block home %}
+<dl class="kpis" aria-label="Front desk today">
+  <div class="kpi card"><dt>Appointments today</dt><dd>{{ today_total }}</dd></div>
+  <div class="kpi card"><dt>Still to arrive</dt><dd>{{ to_arrive_total }}</dd></div>
+  <div class="kpi card"><dt>Checked in</dt><dd>{{ checked_in }}</dd></div>
+  <div class="kpi card"><dt>Beds available</dt><dd>{{ beds.available }} <small>of {{ beds.usable }} usable beds</small></dd></div>
+  <div class="kpi card{% if unpaid_total %} is-warning{% endif %}"><dt>Bills not fully paid</dt><dd>{{ unpaid_total }} <small>Rs {{ outstanding|floatformat:"2g" }} owed</small></dd></div>
+  <div class="kpi card{% if waiting_cases %} is-bad{% endif %}"><dt>Emergency, waiting for a doctor</dt><dd>{{ waiting_cases }} <small>of {{ queue_total }} open</small></dd></div>
+</dl>
+
+<div class="home-grid">
+  <section class="card report-block" aria-labelledby="arrive-title">
+    <div class="block-head"><h2 id="arrive-title" class="block-title">Still to arrive today</h2><a href="{% url 'appointments:appointment-list' %}">All appointments</a></div>
+    <p class="muted small">Today so far: {{ completed }} completed, {{ checked_in }} checked in, {{ missed }} no-show, {{ cancelled }} cancelled.</p>
+    {% if to_arrive %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Time</th><th scope="col">Appointment</th><th scope="col">Patient</th><th scope="col">Doctor</th></tr></thead>
+        <tbody>{% for a in to_arrive %}<tr>
+          <td>{{ a.slot|time:"H:i" }}</td>
+          <th scope="row"><a href="{% url 'appointments:appointment-detail' appointment_id=a.appointment_id %}">{{ a.appointment_id }}</a></th>
+          <td><a href="{% url 'patients:patient-detail' patient_id=a.patient.patient_id %}">{{ a.patient.name }}</a> <span class="muted small">{{ a.patient.patient_id }}</span></td>
+          <td>{{ a.doctor.name }}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% if to_arrive_total > to_arrive|length %}<p class="more">Showing {{ to_arrive|length }} of {{ to_arrive_total }}.</p>{% endif %}
+    {% else %}<p class="empty-note">Nobody else is booked for today.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="er-title">
+    <div class="block-head"><h2 id="er-title" class="block-title">Emergency queue</h2><a href="{% url 'emergency:case-queue' %}">Open the queue</a></div>
+    {% if queue %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Case</th><th scope="col">Priority</th><th scope="col">Patient</th><th scope="col">Status</th><th scope="col">Doctor</th></tr></thead>
+        <tbody>{% for c in queue %}<tr>
+          <th scope="row"><a href="{% url 'emergency:case-detail' case_id=c.case_id %}">{{ c.case_id }}</a></th>
+          <td><span class="prio-chip prio-{{ c.priority|slugify }}">{{ c.priority }}</span></td>
+          <td>{{ c.patient_name }}</td>
+          <td><span class="status-chip case-{{ c.status|slugify }}">{{ c.status }}</span></td>
+          <td>{{ c.doctor.name|default:"&mdash;" }}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      {% if queue_total > queue|length %}<p class="more">Showing {{ queue|length }} of {{ queue_total }}.</p>{% endif %}
+    {% else %}<p class="empty-note">The emergency queue is empty.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="bills-title">
+    <div class="block-head"><h2 id="bills-title" class="block-title">Bills not fully paid</h2><a href="{% url 'billing:invoice-list' %}">All invoices</a></div>
+    {% if unpaid %}
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Patient</th><th scope="col" class="amount">Still owed</th><th scope="col">Status</th></tr></thead>
+        <tbody>{% for b in unpaid %}<tr>
+          <th scope="row"><a href="{% url 'billing:invoice-detail' invoice_id=b.invoice.invoice_id %}">{{ b.invoice.invoice_id }}</a></th>
+          <td>{{ b.invoice.date|date:"j M Y" }}</td><td>{{ b.invoice.patient.name }}</td>
+          <td class="amount">{{ b.balance|floatformat:2 }}</td>
+          <td><span class="status-chip pay-{{ b.state|slugify }}">{{ b.state }}</span></td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="more">Oldest first{% if unpaid_total > unpaid|length %}, showing {{ unpaid|length }} of {{ unpaid_total }}{% endif %}. Amounts in rupees (Rs).</p>
+    {% else %}<p class="empty-note">Every invoice is paid.</p>{% endif %}
+  </section>
+
+  <section class="card report-block" aria-labelledby="beds-title">
+    <div class="block-head"><h2 id="beds-title" class="block-title">Beds and admissions</h2><a href="{% url 'inpatient:admission-list' %}">Admissions</a></div>
+    <dl class="facts">
+      <div><dt>Available</dt><dd>{{ beds.available }}</dd></div>
+      <div><dt>Occupied</dt><dd>{{ beds.occupied }}</dd></div>
+      <div><dt>Under maintenance</dt><dd>{{ beds.maintenance }}</dd></div>
+      <div><dt>Occupancy</dt><dd>{% if beds.rate_pct is None %}&mdash;{% else %}{{ beds.rate_pct }}%{% endif %}</dd></div>
+      <div><dt>Patients admitted now</dt><dd>{{ current_admissions }}</dd></div>
+      <div><dt>Admitted today</dt><dd>{{ admitted_today }}</dd></div>
+    </dl>
+    <p class="more"><a href="{% url 'inpatient:admission-new' %}">Admit a patient</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/appointments.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1 class="page-title">{{ title }}</h1></div>
+
+<form method="post" class="card patient-form stack" novalidate data-slots-url="{% url 'appointments:slots' %}"{% if appointment %} data-doctor="{{ appointment.doctor.pk }}" data-ignore="{{ appointment.appointment_id }}"{% endif %}>
+  {% csrf_token %}
+  {% if form.errors %}
+    <div class="alert alert-error" role="alert" id="form-errors" tabindex="-1">
+      <p><strong>Please fix the {{ form.errors|length }} highlighted field{{ form.errors|length|pluralize }}.</strong></p>
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if appointment %}
+    <p>{{ appointment.patient.name }} ({{ appointment.patient.patient_id }}) with {{ appointment.doctor.name }}. Now: {{ appointment.date|date:"D j M Y" }} at {{ appointment.slot|time:"H:i" }}.</p>
+  {% endif %}
+
+  <div class="form-grid">
+    {% for field in form %}
+      <div class="field{% if field.errors %} has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }} <span class="req" aria-hidden="true">*</span></label>
+        {{ field }}
+        {% if field.help_text %}<p class="hint" id="{{ field.id_for_label }}-hint">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="field-error" id="{{ field.id_for_label }}-error">{{ error }}</p>{% endfor %}
+        {% if field.name == 'slot' %}<div class="slot-picker" id="slot-picker" role="group" aria-label="Free times" aria-live="polite"></div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">{% if appointment %}Save new time{% else %}Book appointment{% endif %}</button>
+    <a class="button button-quiet" href="{% if appointment %}{% url 'appointments:appointment-detail' appointment_id=appointment.appointment_id %}{% else %}{% url 'appointments:appointment-list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    document.querySelectorAll('.has-error').forEach(function (box) {
+      var input = box.querySelector('input, select, textarea'), error = box.querySelector('.field-error');
+      if (input && error) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', error.id); }
+    });
+    var summary = document.getElementById('form-errors');
+    if (summary) summary.focus();
+  })();
+</script>
+<script src="{% static 'js/appointments.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+# Python and the virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Local data and settings (the demo database is rebuilt with `manage.py migrate` and `manage.py seed_demo`)
+db.sqlite3
+.env
+staticfiles/
+
+# Editor, notebook and Claude Code files that hold local paths
+.ipynb_checkpoints/
+.claude/
+.idea/
+.vscode/

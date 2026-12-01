@@ -1,0 +1,43 @@
+<header class="site-header">
+  <a class="brand" href="{% if nav_items %}{{ nav_items.0.url }}{% else %}/{% endif %}" aria-label="Hospital Management System, home">
+    <span class="brand-mark" aria-hidden="true">H</span>
+    <span class="brand-name">HMS</span>
+  </a>
+
+  <nav class="main-nav" aria-label="Main">
+    <ul class="nav-list">
+      {% for item in nav_items %}
+        <li>
+          {% if item.available %}
+            <a class="nav-link" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+          {% else %}
+            <span class="nav-link is-disabled" aria-disabled="true" title="This page is built in a later phase">{{ item.label }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <div class="header-actions">
+    {% if user.role == "Admin" %}
+      <a class="icon-button bell" href="{% url 'dashboard:overview' %}#card-attention"
+         aria-label="{% if alert_total %}{{ alert_total }} alert{{ alert_total|pluralize }}: see what needs attention{% else %}No alerts{% endif %}"
+         title="{% if alert_total %}{{ alert_total }} alert{{ alert_total|pluralize }}{% else %}No alerts{% endif %}">
+        <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        {% if alert_total %}<span class="bell-dot" aria-hidden="true"></span>{% endif %}
+      </a>
+    {% endif %}
+    {% include "components/theme_toggle.html" %}
+    <details class="user-menu">
+      <summary class="avatar" aria-label="Account menu for {{ user_display_name }}">{{ user_initials }}</summary>
+      <div class="menu-panel">
+        <p class="menu-name">{{ user_display_name }}</p>
+        <p class="menu-role">{{ user.role }}</p>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="button button-quiet">Sign out</button>
+        </form>
+      </div>
+    </details>
+  </div>
+</header>

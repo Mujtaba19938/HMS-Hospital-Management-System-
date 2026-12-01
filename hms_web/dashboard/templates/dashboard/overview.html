@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Overview - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+
+{% block content %}
+<div id="overview" data-overview data-layout-url="{% url 'dashboard:layout-save' %}" data-reset-url="{% url 'dashboard:layout-reset' %}"
+     data-csrf="{{ csrf_token }}" data-widget-url="{% url 'dashboard:widget' key='KEY' %}">
+
+  <div data-region="toolbar">
+    <div class="page-head overview-head">
+      <h1 class="page-title">Overview</h1>
+
+      <div class="toolbar">
+        <details class="period" id="period-panel">
+          <summary class="pill-button period-summary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            <span class="period-text"><span class="sr-only">Showing </span><strong>{{ range_label }}</strong> <span class="muted">compared to {{ compare_label }}</span></span>
+            <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+
+          <form class="period-panel card" method="get" action="{% url 'dashboard:overview' %}" data-period-form>
+            <fieldset class="panel-group">
+              <legend>Quick choices</legend>
+              <div class="preset-group" role="group" aria-label="Quick choices">
+                {% for p in presets %}<a class="preset{% if p.active %} is-active{% endif %}" href="{{ p.query }}" data-query="{{ p.query }}"{% if p.active %} aria-current="true"{% endif %}>{{ p.label }}</a>{% endfor %}
+              </div>
+            </fieldset>
+
+            <fieldset class="panel-group">
+              <legend>Period</legend>
+              <div class="date-pair">
+                <label>From <input type="date" name="start" value="{{ query.date_range.start|date:'Y-m-d' }}" required></label>
+                <label>To <input type="date" name="end" value="{{ query.date_range.end|date:'Y-m-d' }}" required></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel-group">
+              <legend>Compared to</legend>
+              <label class="select-label"><span class="sr-only">Compare with</span>
+                <select name="compare" data-compare-select>
+                  <option value="previous"{% if query.compare_mode == 'previous' %} selected{% endif %}>The previous period</option>
+                  <option value="year"{% if query.compare_mode == 'year' %} selected{% endif %}>The same period last year</option>
+                  <option value="custom"{% if query.compare_mode == 'custom' %} selected{% endif %}>A period I choose</option>
+                </select>
+              </label>
+              <div class="date-pair" data-compare-custom{% if query.compare_mode != 'custom' %} hidden{% endif %}>
+                <label>From <input type="date" name="cstart" value="{{ query.compare_range.start|date:'Y-m-d' }}"{% if query.compare_mode != 'custom' %} disabled{% endif %}></label>
+                <label>To <input type="date" name="cend" value="{{ query.compare_range.end|date:'Y-m-d' }}"{% if query.compare_mode != 'custom' %} disabled{% endif %}></label>
+              </div>
+              <p class="muted small">Compared with {{ compare_name }}: {{ compare_label }}.</p>
+            </fieldset>
+
+            {% if query.granularity != 'daily' %}<input type="hidden" name="gran" value="{{ query.granularity }}">{% endif %}
+            <div class="panel-actions"><button class="button button-primary" type="submit">Apply</button></div>
+          </form>
+        </details>
+
+        <div class="segmented" role="group" aria-label="Detail of the charts">
+          {% for g in granularities %}<a class="segment{% if g.active %} is-active{% endif %}" href="{{ g.query }}" data-query="{{ g.query }}"{% if g.active %} aria-current="true"{% endif %}>{{ g.label }}</a>{% endfor %}
+        </div>
+
+        <button type="button" class="pill-button" data-customize aria-pressed="false">Customize</button>
+
+        <div class="add-widget">
+          <button type="button" class="pill-button" data-add-toggle aria-expanded="false" aria-controls="add-menu" aria-haspopup="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add widget
+          </button>
+          <div class="add-menu card" id="add-menu" hidden></div>
+        </div>
+        <button type="button" class="pill-button pill-quiet" data-reset-layout{% if is_default_layout %} hidden{% endif %}>Reset layout</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-region="notices">
+    {% if query_errors %}
+      <div class="alert alert-error" role="alert">{% for error in query_errors %}<p>{{ error }}</p>{% endfor %}<p>Showing the closest valid choice instead.</p></div>
+    {% endif %}
+    {% if query.date_range.days > 120 and query.granularity == 'daily' %}
+      <p class="notice muted small">A long period is drawn with weekly or monthly bars so the charts stay readable.</p>
+    {% endif %}
+  </div>
+
+  <p class="sr-only" id="layout-status" role="status" aria-live="polite"></p>
+  <p class="customize-hint card" data-customize-hint hidden>Use the arrows on a card to move it, the cross to remove it, or <em>Add widget</em> to bring one back. Changes are saved for you automatically.</p>
+
+  <div class="dash-grid" data-grid aria-busy="false">
+    {% for card in cards %}{% include card.template with w=card.w key=card.key span=card.span rows=card.rows title=card.title %}{% endfor %}
+    <p class="empty-grid card" data-empty-grid{% if cards %} hidden{% endif %}>No cards are shown. Use <strong>Add widget</strong> to bring one back.</p>
+  </div>
+</div>
+
+{% include "components/command_bar.html" %}
+{{ catalogue|json_script:"widget-catalogue" }}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+  <script src="{% static 'js/overview.js' %}" defer></script>
+  <script src="{% static 'js/command-bar.js' %}" defer></script>
+{% endblock %}

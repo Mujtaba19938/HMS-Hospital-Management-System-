@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reports - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head overview-head no-print">
+  <h1 class="page-title">Reports</h1>
+  <div class="toolbar">
+    <a class="pill-button" href="{% url 'dashboard:reports-csv' %}{{ csv_query }}" download>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> Export CSV
+    </a>
+    <button type="button" class="pill-button" data-print>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg> Generate report
+    </button>
+  </div>
+</div>
+
+{% for problem in problems %}<div class="alert alert-error no-print" role="alert"><p>{{ problem }}</p></div>{% endfor %}
+
+<nav class="tabs no-print" aria-label="Report">
+  {% for t in tabs %}<a class="tab{% if t.active %} is-active{% endif %}" href="{{ t.query }}"{% if t.active %} aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}
+</nav>
+
+<form class="report-filter card no-print" method="get" action="{% url 'dashboard:reports' %}">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <div class="preset-group" role="group" aria-label="Quick choices">
+    {% for p in presets %}<a class="preset{% if p.active %} is-active{% endif %}" href="{{ p.query }}"{% if p.active %} aria-current="true"{% endif %}>{{ p.label }}</a>{% endfor %}
+  </div>
+  <label>From <input type="date" name="start" value="{{ range.start|date:'Y-m-d' }}" required></label>
+  <label>To <input type="date" name="end" value="{{ range.end|date:'Y-m-d' }}" required></label>
+  <button class="button button-primary" type="submit">Show</button>
+</form>
+
+<article class="report" aria-labelledby="report-title">
+  <header class="report-head">
+    <p class="print-only brand-line">Hospital Management System</p>
+    <h2 id="report-title">{{ report.title }} report</h2>
+    <p class="muted">{{ range_label }} <span class="print-only">· printed {% now "j M Y" %}</span></p>
+  </header>
+
+  {% if report.kpis %}
+    <dl class="kpis">
+      {% for k in report.kpis %}<div class="kpi card"><dt>{{ k.label }}</dt><dd>{{ k.text }}</dd></div>{% endfor %}
+    </dl>
+  {% endif %}
+
+  {% if heatmap %}
+    <section class="card report-block" aria-labelledby="heat-title">
+      <h3 id="heat-title">Busiest hours</h3>
+      <p class="muted small">Appointments by hour and weekday, cancelled ones left out. Darker means busier; each cell also shows its number.</p>
+      {% if heatmap.empty %}
+        <p class="empty-note">No appointments in this period.</p>
+      {% else %}
+        <div class="heat-scroll">
+          <table class="heatmap">
+            <caption class="sr-only">Appointments by hour and weekday. {{ heatmap.summary }}</caption>
+            <thead><tr><td></td>{% for day in heatmap.weekdays %}<th scope="col">{{ day }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for row in heatmap.rows %}
+                <tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td class="heat-{{ cell.level }}" title="{{ cell.title }}">{{ cell.count|default:"" }}</td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">{{ heatmap.summary }}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <div class="report-tables">
+    {% for table in report.tables %}
+      <section class="card report-block" aria-labelledby="table-{{ forloop.counter }}">
+        <h3 id="table-{{ forloop.counter }}">{{ table.title }}</h3>
+        {% if not table.rows %}
+          <p class="empty-note">Nothing in this period.</p>
+        {% else %}
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr>{% for c in table.columns %}<th scope="col"{% if c.kind != "text" %} class="num"{% endif %}>{{ c.label }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for row in table.shown %}<tr>{% for cell in row %}{% if forloop.first %}<th scope="row">{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if table.hidden_rows %}<p class="muted small">{{ table.hidden_rows }} more row{{ table.hidden_rows|pluralize }} not shown here. Export CSV has every row.</p>{% endif %}
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+
+  {% for note in report.notes %}<p class="muted small">{{ note }}</p>{% endfor %}
+</article>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/reports.js' %}" defer></script>{% endblock %}

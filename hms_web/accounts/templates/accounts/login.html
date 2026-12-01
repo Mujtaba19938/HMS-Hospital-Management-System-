@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in - HMS Dashboard{% endblock %}
+{% block main_class %}auth{% endblock %}
+
+{% block content %}
+<div class="auth-card card">
+  <div class="auth-top">
+    <span class="brand"><span class="brand-mark" aria-hidden="true">H</span><span class="brand-name">HMS</span></span>
+    {% include "components/theme_toggle.html" %}
+  </div>
+
+  <h1 class="auth-title">Sign in</h1>
+  <p class="muted">Hospital Management System. Fictional data only.</p>
+
+  <form method="post" class="stack" novalidate>
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="alert alert-error" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        {% for field in form %}{% for error in field.errors %}<p>{{ field.label }}: {{ error }}</p>{% endfor %}{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="field">
+      <label for="{{ form.username.id_for_label }}">Username</label>
+      <input type="text" name="username" id="{{ form.username.id_for_label }}" value="{{ form.username.value|default:'' }}"
+             autocomplete="username" autocapitalize="none" autofocus required>
+    </div>
+    <div class="field">
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      <input type="password" name="password" id="{{ form.password.id_for_label }}" autocomplete="current-password" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="button button-primary">Sign in</button>
+  </form>
+
+  {% if demo_logins %}
+    <details class="demo-hint">
+      <summary>Demo accounts (shown only on a developer's computer)</summary>
+      <table>
+        <thead><tr><th scope="col">Role</th><th scope="col">Username</th><th scope="col">Password</th></tr></thead>
+        <tbody>
+          {% for username, password, role in demo_logins %}
+            <tr><td>{{ role }}</td><td><code>{{ username }}</code></td><td><code>{{ password }}</code></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+  {% endif %}
+</div>
+{% endblock %}

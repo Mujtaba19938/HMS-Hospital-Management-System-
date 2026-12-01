@@ -1,0 +1,15 @@
+<section class="card command-bar" aria-labelledby="command-label">
+  <div class="command-head">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+    <label id="command-label" for="command-input">What would you like to explore next?</label>
+  </div>
+  <div class="command-field">
+    <input id="command-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false"
+           aria-controls="command-list" aria-autocomplete="list" aria-describedby="command-help"
+           placeholder="Try /billing, /funnel, /7d or /dark">
+    <ul id="command-list" class="command-list" role="listbox" aria-label="Commands" hidden></ul>
+  </div>
+  <p id="command-help" class="command-help muted small">Type a word such as <code>billing</code> or <code>stock</code>, or start with <code>/</code> to see every command. Press Enter to go.</p>
+  <p id="command-status" class="sr-only" role="status" aria-live="polite"></p>
+  {{ commands|json_script:"command-data" }}
+</section>

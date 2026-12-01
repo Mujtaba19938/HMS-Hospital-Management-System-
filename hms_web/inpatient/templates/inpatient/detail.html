@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ a.admission_id }} - HMS Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/inpatient.css' %}">{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'inpatient:admission-list' %}">&larr; All admissions</a></p>
+<div class="page-head overview-head">
+  <div>
+    <h1 class="page-title">Admission {{ a.admission_id }}</h1>
+    <p class="muted"><span class="status-chip {% if admitted %}status-admitted{% else %}status-archived{% endif %}">{{ a.status }}</span></p>
+  </div>
+  <div class="toolbar">
+    {% if admitted %}<a class="pill-button pill-primary" href="{% url 'inpatient:admission-discharge' admission_id=a.admission_id %}">Discharge</a>{% endif %}
+  </div>
+</div>
+
+<section class="card report-block" aria-labelledby="stay-title">
+  <h2 id="stay-title" class="block-title">The stay</h2>
+  <dl class="facts">
+    <div><dt>Patient</dt><dd><a href="{% url 'patients:patient-detail' patient_id=a.patient.patient_id %}">{{ a.patient.name }}</a> ({{ a.patient.patient_id }})</dd></div>
+    <div><dt>Bed</dt><dd>{{ a.bed.bed_id }}, {{ a.bed.ward }}, room {{ a.bed.room }} ({{ a.bed.bed_type }})</dd></div>
+    <div><dt>Responsible doctor</dt><dd>{{ a.doctor.name }}</dd></div>
+    <div><dt>Reason</dt><dd>{{ a.reason }}</dd></div>
+    <div><dt>Admitted</dt><dd>{{ a.admission_date|date:"j M Y" }}</dd></div>
+    <div><dt>Daily rate</dt><dd>Rs {{ a.daily_rate|floatformat:2 }}</dd></div>
+    {% if not admitted %}
+      <div><dt>Discharged</dt><dd>{{ a.discharge_date|date:"j M Y" }}</dd></div>
+      <div><dt>Billable days</dt><dd>{{ a.room_days }}</dd></div>
+      <div><dt>Room charge</dt><dd>Rs {{ a.room_charge|floatformat:2 }}</dd></div>
+    {% endif %}
+  </dl>
+</section>
+{% endblock %}

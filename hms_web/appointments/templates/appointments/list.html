@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Appointments - HMS Dashboard{% endblock %}
+{% block body_class %}is-wide{% endblock %}
+{% block main_class %}page-wide{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/appointments.css' %}">{% endblock %}
+
+{% block content %}
+<div class="page-head overview-head">
+  <h1 class="page-title">Appointments</h1>
+  <div class="toolbar">
+    {% if can_book %}<a class="pill-button pill-primary" href="{% url 'appointments:appointment-new' %}">+ Book appointment</a>{% endif %}
+  </div>
+</div>
+
+{% for problem in problems %}<div class="alert alert-error" role="alert"><p>{{ problem }}</p></div>{% endfor %}
+
+<div class="preset-group quick" role="group" aria-label="Quick choices">
+  {% for p in presets %}<a class="preset{% if p.active %} is-active{% endif %}" href="{{ p.query }}"{% if p.active %} aria-current="true"{% endif %}>{{ p.label }}</a>{% endfor %}
+</div>
+
+<form class="card patient-search" method="get" action="{% url 'appointments:appointment-list' %}" role="search">
+  {% if f.range %}
+    <label>From <input type="date" name="from" value="{{ f.range.start|date:'Y-m-d' }}"></label>
+    <label>To <input type="date" name="to" value="{{ f.range.end|date:'Y-m-d' }}"></label>
+  {% else %}<input type="hidden" name="all" value="1">{% endif %}
+  <label class="grow">Patient or appointment
+    <input type="search" name="q" value="{{ f.q }}" placeholder="ID or patient name" maxlength="60" autocomplete="off">
+  </label>
+  <label>Doctor
+    <select name="doctor"><option value="">All doctors</option>{% for d in doctors %}<option value="{{ d.doctor_id }}"{% if d.doctor_id == f.doctor %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+  </label>
+  <label>Status
+    <select name="status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s }}"{% if s == f.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  </label>
+  <button class="button button-primary" type="submit">Search</button>
+</form>
+
+<section class="card list-card" aria-labelledby="results-title">
+  <h2 id="results-title" class="sr-only">Appointments found</h2>
+  <p class="muted small" role="status">{{ page.paginator.count }} appointment{{ page.paginator.count|pluralize }}</p>
+  {% if page.object_list %}
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th scope="col">ID</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Patient</th><th scope="col">Doctor</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          {% for a in page.object_list %}
+            <tr>
+              <th scope="row"><a href="{% url 'appointments:appointment-detail' appointment_id=a.appointment_id %}">{{ a.appointment_id }}</a></th>
+              <td>{{ a.date|date:"D j M Y" }}</td><td>{{ a.slot|time:"H:i" }}</td>
+              <td><a href="{% url 'patients:patient-detail' patient_id=a.patient.patient_id %}">{{ a.patient.name }}</a> <span class="muted small">{{ a.patient.patient_id }}</span></td>
+              <td>{{ a.doctor.name }}</td>
+              <td><span class="status-chip appt-{{ a.status|slugify }}">{{ a.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+      <nav class="pager" aria-label="Pages">
+        {% if page.has_previous %}<a class="pill-button" href="?{{ keep }}{% if keep %}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span class="muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="pill-button" href="?{{ keep }}{% if keep %}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="empty-note">No appointments match. Try &ldquo;All dates&rdquo; above.</p>
+  {% endif %}
+</section>
+{% endblock %}
