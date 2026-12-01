@@ -15,7 +15,10 @@
   .insight-step { padding: 20px 0; }                       /* the bar stays thin; the touch area around it grows */
   .check { min-height: 44px; }
   .check input[type="checkbox"], input[type="checkbox"] { width: 20px; height: 20px; }
-  .data-table a { display: inline-block; padding-block: 6px; }  /* links in table rows are easier to hit */
+  .data-table a { display: inline-block; padding-block: 11px; margin-block: -11px; }  /* a 44px touch area; the row keeps its height */
+  /* Links on the role home pages: the "All appointments" link beside a heading, and links inside list rows. */
+  .block-head a { display: inline-flex; align-items: center; min-height: 44px; }
+  .plain-list a { display: inline-block; padding-block: 11px; margin-block: -11px; }
 }
 
 @media (max-width: 760px) {
