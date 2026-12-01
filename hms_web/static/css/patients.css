@@ -23,7 +23,9 @@
 .data-table thead th { color: var(--text-muted); font-weight: 500; font-size: 0.8rem; }
 .data-table tbody th { font-weight: 600; }
 .data-table td.wrap { white-space: normal; min-width: 180px; }
-.data-table a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+/* Table links show their underline only on hover or keyboard focus, to keep the rows clean. */
+.data-table a { color: var(--text); text-decoration: none; text-underline-offset: 3px; }
+.data-table a:hover, .data-table a:focus-visible { text-decoration: underline; }
 .data-table tbody tr:hover { background: var(--surface-soft); }
 .pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
 
