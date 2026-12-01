@@ -19,17 +19,35 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Development settings for a learning project (fictional data only).
-# For anything real, set DJANGO_SECRET_KEY and DJANGO_DEBUG=0 in the environment.
+# Locally nothing needs setting. On a server, set these environment variables:
+#   DJANGO_SECRET_KEY     a long random string (required whenever DEBUG is off)
+#   DJANGO_DEBUG          "1" to show Django's debug pages; off by default on Vercel, on by default locally
+#   DJANGO_ALLOWED_HOSTS  extra host names, comma separated (for example a custom domain)
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY',
-    'dev-only-secret-key-change-me-before-any-real-use',
-)
+ON_VERCEL = bool(os.environ.get('VERCEL'))          # Vercel sets VERCEL=1 for every build and function
 
-DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
+# The debug page shows settings and code to whoever sees an error, so it is never on by default on a server.
+DEBUG = os.environ.get('DJANGO_DEBUG', '0' if ON_VERCEL else '1') == '1'
+
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured(
+            'Set the DJANGO_SECRET_KEY environment variable (a long random string). Without it anyone could '
+            'forge a login cookie.')
+    SECRET_KEY = 'dev-only-secret-key-change-me-before-any-real-use'
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+ALLOWED_HOSTS += [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+CSRF_TRUSTED_ORIGINS = ['https://' + h.lstrip('.') for h in ALLOWED_HOSTS[3:]]
+if ON_VERCEL:
+    # Every deployment gets its own *.vercel.app address (production, previews, branches).
+    ALLOWED_HOSTS.append('.vercel.app')
+    CSRF_TRUSTED_ORIGINS.append('https://*.vercel.app')
+    # Vercel ends HTTPS at its edge and passes the request on; this header says the visitor used HTTPS.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -60,6 +78,7 @@ AUTH_USER_MODEL = 'accounts.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',            # serves /static/ when DEBUG is off
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -136,6 +155,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'           # filled by `manage.py collectstatic` where a build runs it
+# WhiteNoise also serves files straight from the app and static folders, so the site works whether or not
+# collectstatic ran during the build.
+WHITENOISE_USE_FINDERS = True
 
 # Tests create many users; a fast (and weak) password hasher keeps them quick. Used ONLY when running the tests.
 if 'test' in sys.argv[1:2]:
