@@ -1,0 +1,42 @@
+/* Phones and touch screens. Loaded after every page's own stylesheet, so these rules win.
+   Aims: nothing scrolls sideways, every control is at least 44px tall to tap, and form fields use 16px text
+   so iPhones do not zoom in when one is focused. Desktop with a mouse is unchanged. */
+
+@media (max-width: 760px), (pointer: coarse) {
+  /* Tap targets: 44px is the size Apple and the WCAG 2.5.5 guideline recommend. */
+  .nav-link { display: flex; align-items: center; min-height: 44px; }
+  .brand { min-height: 44px; }
+  .icon-button { width: 44px; height: 44px; }
+  .user-menu > summary { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+  .button, .pill-button { min-height: 44px; }
+  .button { display: inline-flex; align-items: center; justify-content: center; }
+  .preset, .segment, .tab, .slot-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .segmented-small .segment { min-height: 40px; }
+  .insight-step { padding: 20px 0; }                       /* the bar stays thin; the touch area around it grows */
+  .check { min-height: 44px; }
+  .check input[type="checkbox"], input[type="checkbox"] { width: 20px; height: 20px; }
+  .data-table a { display: inline-block; padding-block: 6px; }  /* links in table rows are easier to hit */
+}
+
+@media (max-width: 760px) {
+  /* 16px text in fields stops iOS Safari from zooming the page when a field is focused. */
+  /* :is() takes its strongest selector, so this also beats rules such as ".patient-search select". */
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { font-size: 16px; }
+
+  /* Date fields have a wide built-in minimum; let them shrink into their column. */
+  .date-pair input, .period-panel input, .period-panel select { min-width: 0; }
+
+  /* The smallest chart labels stay readable. */
+  .funnel-label, .axis-text, .dots-days, .legend, .bars-axis span, .bars-labels em { font-size: 0.78rem; }
+
+  /* The funnel tooltip wraps rather than running past the edge of a narrow card (its script keeps it centred). */
+  .funnel-tooltip { max-width: 100%; white-space: normal; text-align: center; border-radius: 12px; }
+
+  /* Links inside the facts on detail pages (the patient, the bed...) get a full-size touch area. */
+  .facts dd a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Toolbars and button rows wrap instead of running off the screen. */
+  .toolbar { flex-wrap: wrap; }
+  .page-head { flex-wrap: wrap; }
+  .form-actions { flex-wrap: wrap; }
+}

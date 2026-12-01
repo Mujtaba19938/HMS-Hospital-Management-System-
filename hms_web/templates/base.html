@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">{# last, so the phone and touch sizes win #}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">Skip to content</a>

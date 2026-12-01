@@ -34,7 +34,7 @@
 }
 .panel-group { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; min-width: 0; }
 .panel-group legend { padding: 0; margin-bottom: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
-.date-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.date-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 10px; }   /* side by side when they fit, stacked on a narrow phone */
 .date-pair label, .select-label { display: grid; gap: 4px; font-size: 0.8rem; color: var(--text-muted); }
 .period-panel input, .period-panel select {
   width: 100%; min-height: 40px; padding: 8px 10px; font: inherit; color: var(--text);
@@ -194,7 +194,7 @@
 .step-line { stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .step-dot { fill: currentColor; }
 .peak-chip rect { fill: var(--surface); stroke: var(--border); }
-.peak-chip text { fill: var(--text); font-size: 9px; font-weight: 600; }
+.peak-chip text { fill: var(--text); font-size: 12px; font-weight: 600; }
 
 /* -------------------------------------------------------------------------- dot-matrix */
 

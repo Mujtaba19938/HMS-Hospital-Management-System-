@@ -27,7 +27,7 @@
       {% endfor %}
       {% if w.peak %}
         <g class="peak-chip" transform="translate({{ w.peak.x }} {{ w.peak.y }})" aria-hidden="true">
-          <rect x="-19" y="-27" width="38" height="18" rx="9"/><text x="0" y="-18" text-anchor="middle" dominant-baseline="middle">{{ w.peak.rate_text }}</text>
+          <rect x="-23" y="-29" width="46" height="22" rx="11"/><text x="0" y="-18" text-anchor="middle" dominant-baseline="middle">{{ w.peak.rate_text }}</text>
         </g>
       {% endif %}
       {% for label in w.x_labels %}

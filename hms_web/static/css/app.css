@@ -190,3 +190,11 @@ body.is-wide .site-header { max-width: none; width: 100%; padding-inline: clamp(
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Theme switch: theme.js grows the new theme out of the toggle as a circle. The browser's default
+   cross-fade is turned off so only that circle moves, and colour transitions pause so nothing fades
+   underneath it. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+.theme-switching, .theme-switching * { transition: none !important; }
