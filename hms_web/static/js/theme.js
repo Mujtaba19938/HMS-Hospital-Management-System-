@@ -43,10 +43,10 @@
 
   /* The switch is drawn as a circle that grows out of the toggle button (or out of `origin`, an {x, y}
      point) until it covers the screen, uncovering the new theme. It uses the browser's View Transitions
-     API; browsers without it, and people who ask for reduced motion, get the instant switch. */
+     API, or the fallback below where it is missing. People who ask for reduced motion get the instant switch. */
   function set(theme, origin) {
     if (theme !== 'light' && theme !== 'dark') return;
-    if (theme === currentTheme() || !document.startViewTransition || reducedMotion()) { apply(theme); return; }
+    if (theme === currentTheme() || reducedMotion()) { apply(theme); return; }
 
     var point = origin;
     if (!point) {
@@ -57,6 +57,8 @@
     }
     var radius = Math.hypot(Math.max(point.x, window.innerWidth - point.x), Math.max(point.y, window.innerHeight - point.y));
 
+    if (!document.startViewTransition) { circleFallback(theme, point, radius); return; }
+
     root.classList.add('theme-switching');
     var transition = document.startViewTransition(function () { apply(theme); });
     transition.ready.then(function () {
@@ -66,6 +68,35 @@
       );
     }).catch(function () { /* the switch still happened; only the animation was skipped */ });
     transition.finished.finally(function () { root.classList.remove('theme-switching'); });
+  }
+
+  /* For browsers without View Transitions (Firefox before 144, older Safari): a circle in the new
+     theme's background colour grows from the same point, the theme switches underneath it once it
+     covers the screen, and then it fades away. */
+  function circleFallback(theme, point, radius) {
+    var previous = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', theme);                       /* read the new colour; nothing is drawn in between */
+    var colour = getComputedStyle(document.body).backgroundColor;
+    if (previous) root.setAttribute('data-theme', previous); else root.removeAttribute('data-theme');
+
+    var cover = document.createElement('div');
+    cover.setAttribute('aria-hidden', 'true');
+    cover.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:' + colour + ';'
+      + 'clip-path:circle(0px at ' + point.x + 'px ' + point.y + 'px);'
+      + 'transition:clip-path 450ms cubic-bezier(0.4,0,0.2,1), opacity 220ms ease;';
+    document.body.appendChild(cover);
+    cover.getBoundingClientRect();                                 /* start from the empty circle */
+    cover.style.clipPath = 'circle(' + radius + 'px at ' + point.x + 'px ' + point.y + 'px)';
+
+    var done = false;
+    function finish() {
+      if (done) return; done = true;
+      apply(theme);
+      cover.style.opacity = '0';
+      setTimeout(function () { cover.remove(); }, 260);
+    }
+    cover.addEventListener('transitionend', finish, { once: true });
+    setTimeout(finish, 600);                                       /* in case transitionend never fires */
   }
 
   window.HMSTheme = { set: set, current: currentTheme };

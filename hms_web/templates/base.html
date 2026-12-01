@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static assets %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -9,10 +9,10 @@
     /* Apply the saved theme before the page is drawn, so it never flashes the wrong colours. */
     try { var saved = localStorage.getItem('hms-theme'); if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved); } catch (e) {}
   </script>
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% asset 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% asset 'css/app.css' %}">
   {% block styles %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/responsive.css' %}">{# last, so the phone and touch sizes win #}
+  <link rel="stylesheet" href="{% asset 'css/responsive.css' %}">{# last, so the phone and touch sizes win #}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,7 +21,7 @@
     {% if messages %}<div class="flash" role="status">{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}"><p>{{ message }}</p></div>{% endfor %}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <script src="{% static 'js/theme.js' %}" defer></script>
+  <script src="{% asset 'js/theme.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
