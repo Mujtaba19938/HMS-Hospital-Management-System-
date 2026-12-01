@@ -134,6 +134,26 @@ a.icon-button { text-decoration: none; }
 }
 .field input:focus-visible { outline-offset: 0; border-color: var(--focus); }
 
+/* Every text field, dropdown, date picker and text area eases into focus the same way as the command bar:
+   the border fades to the focus colour and a soft ring grows around it. The ring is a box-shadow so it can
+   animate; the transparent outline still shows in Windows high-contrast mode. Checkboxes keep the plain outline. */
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]), select, textarea) {
+  transition: border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out), background-color 220ms var(--ease-out);
+}
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):hover:not(:focus):not(:disabled) {
+  border-color: color-mix(in srgb, var(--focus) 30%, var(--border));
+}
+:is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus {
+  outline: 2px solid transparent; outline-offset: 0;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 22%, transparent);
+}
+/* A field with an error keeps its red border and gets a red ring. */
+.has-error :is(input, select, textarea):focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--negative) 22%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  :is(input, select, textarea) { transition: none; }
+}
+
 .button {
   display: inline-block; padding: 11px 20px; border: 1px solid transparent; border-radius: 999px;
   font: inherit; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer;
