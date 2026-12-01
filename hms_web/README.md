@@ -27,6 +27,38 @@ Demo logins (created by `seed_demo`): `admin` / `admin123`, `reception1` / `rec1
 
 581 tests (about 20 seconds): the smoke tests, one test per business rule on the models, checks that the demo data obeys the notebook's rules, the dashboard calculations, the login, lockout, role-access and page-shell tests, the Overview tests, the phase 6 tests and the Reports tests (below), and the colour-contrast and query-count checks. Tests use a fast password hasher, only when run with `manage.py test`.
 
+## Put it online (Vercel with a Neon Postgres database)
+
+Vercel runs the app as a serverless function. Its disk is read-only and wiped between runs, so the data lives in a free Neon Postgres database instead of the SQLite file. Locally nothing changes: with no Postgres address set, the app keeps using `db.sqlite3`.
+
+1. **Project:** import the GitHub repository in Vercel and set **Root Directory** to `hms_web`.
+2. **Database:** in the Vercel project, open **Storage**, create a **Neon** (Postgres) database and connect it to the project. This adds `DATABASE_URL` (pooled, used by the site) and `DATABASE_URL_UNPOOLED`.
+3. **Secret key:** under **Settings > Environment Variables**, add `DJANGO_SECRET_KEY` with a long random value. This command makes one:
+   ```powershell
+   .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(50))"
+   ```
+4. **Tables and demo data:** run these once from your computer, pointed at Neon. Copy the `DATABASE_URL_UNPOOLED` value from Vercel (Storage > your database > .env.local) into the first line:
+   ```powershell
+   $env:DJANGO_DATABASE_URL = "postgresql://...paste the unpooled address here..."
+   .\.venv\Scripts\python.exe manage.py migrate
+   .\.venv\Scripts\python.exe manage.py seed_demo
+   Remove-Item Env:DJANGO_DATABASE_URL
+   ```
+   Run `migrate` again the same way after any change that adds a migration.
+5. **Deploy:** push to GitHub (or press **Redeploy**). The site opens at your `*.vercel.app` address.
+
+How the settings behave on Vercel (Vercel sets `VERCEL=1`; see `config/settings.py`):
+
+| Setting | On Vercel | Locally |
+|---------|-----------|---------|
+| `DEBUG` | off unless `DJANGO_DEBUG=1`, so error pages never show code or settings | on |
+| `DJANGO_SECRET_KEY` | required; the site refuses to start without it | a fixed development key |
+| Database | `DJANGO_DATABASE_URL`, else `DATABASE_URL`; must be a Postgres address or the site refuses to start | `db.sqlite3` (a non-Postgres `DATABASE_URL` left by other tools is ignored) |
+| Allowed hosts | every `*.vercel.app` address, plus any in `DJANGO_ALLOWED_HOSTS` (comma separated, for a custom domain) | localhost only |
+| Static files | served by WhiteNoise | served by Django |
+
+**The demo logins are public.** They are printed above, so anyone who finds the site can sign in as `admin`. That is fine for fictional demo data, but never put real information in it. To lock it down, change the passwords in `/admin/` after seeding.
+
 ## The Overview (phases 5 and 6)
 
 Sign in as `admin` and open `/`. Nine cards for a period (the last 30 days by default) compared with the period before it, or with something else you choose (see "Phase 6 controls"). The page uses the whole window: there is no maximum width, and on big screens the text grows a little. The cards share a 12-column grid; a short card slides up beside a tall one, and when everything is shorter than the window the spare height is shared out so there is no gap at the bottom.

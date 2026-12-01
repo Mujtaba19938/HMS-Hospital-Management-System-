@@ -88,4 +88,4 @@ hms_web/             the Django project
 
 ## Built with
 
-Python, Jupyter, Django and SQLite. The web pages use plain HTML, CSS and a little JavaScript: no front-end framework, and nothing is loaded from other websites. They support light and dark themes, work at phone width and can be used with the keyboard alone.
+Python, Jupyter, Django, SQLite (locally) and Postgres (online, see [Put it online](hms_web/README.md#put-it-online-vercel-with-a-neon-postgres-database)). The web pages use plain HTML, CSS and a little JavaScript: no front-end framework, and nothing is loaded from other websites. They support light and dark themes, work at phone width and can be used with the keyboard alone.

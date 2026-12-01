@@ -111,12 +111,36 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# Locally: the SQLite file next to manage.py. On a server: set DATABASE_URL to a Postgres address, for example
+# the one Vercel's Neon integration adds (postgresql://user:password@host/dbname?sslmode=require).
+# DJANGO_DATABASE_URL wins if both are set. Only a Postgres address is used: other tools often leave a global
+# DATABASE_URL behind (Prisma's "file:./dev.db", for one), and that must not take over this project.
+DATABASE_URL = os.environ.get('DJANGO_DATABASE_URL') or os.environ.get('DATABASE_URL', '')
+if not DATABASE_URL.startswith(('postgres://', 'postgresql://')):
+    DATABASE_URL = ''
+if DATABASE_URL:
+    import dj_database_url
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0 if ON_VERCEL else 60,   # serverless functions do not keep connections between requests
+            conn_health_checks=True,
+        )
     }
-}
+    # Neon's pooled address (the "-pooler" host) runs PgBouncer, which cannot keep server-side cursors.
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
+else:
+    if ON_VERCEL:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured(
+            'Set the DATABASE_URL environment variable to a Postgres database (Vercel: Storage > Neon). '
+            'Vercel cannot keep a SQLite file: its disk is read-only and is wiped between runs.')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
