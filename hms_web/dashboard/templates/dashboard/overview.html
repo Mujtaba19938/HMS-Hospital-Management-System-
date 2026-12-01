@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static assets %}
 
 {% block title %}Overview - HMS Dashboard{% endblock %}
 {% block body_class %}is-wide{% endblock %}
 {% block main_class %}page-wide{% endblock %}
 
-{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'css/dashboard.css' %}">{% endblock %}
 
 {% block content %}
 <div id="overview" data-overview data-layout-url="{% url 'dashboard:layout-save' %}" data-reset-url="{% url 'dashboard:layout-reset' %}"
@@ -100,7 +100,7 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/dashboard.js' %}" defer></script>
-  <script src="{% static 'js/overview.js' %}" defer></script>
-  <script src="{% static 'js/command-bar.js' %}" defer></script>
+  <script src="{% asset 'js/dashboard.js' %}" defer></script>
+  <script src="{% asset 'js/overview.js' %}" defer></script>
+  <script src="{% asset 'js/command-bar.js' %}" defer></script>
 {% endblock %}

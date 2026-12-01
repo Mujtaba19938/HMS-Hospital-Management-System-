@@ -34,16 +34,30 @@
         place(col);
       }
 
+      /* At rest the biggest-drop column stays highlighted (the line under the chart names it) and the
+         tooltip is hidden; it only shows while a column is hovered or reached with the keyboard. */
+      function rest() {
+        current = home;
+        columns.forEach(function (other) { other.classList.toggle('is-active', other === home); });
+        tooltip.hidden = true;
+      }
+
+      // A mouse click also focuses the column, so only keyboard focus (:focus-visible) keeps the tooltip open.
+      function keyboardFocusInside() {
+        try { return !!funnel.querySelector(':focus-visible'); } catch (e) { return false; }
+      }
+
       columns.forEach(function (col) {
         col.addEventListener('mouseenter', function () { activate(col); });
         col.addEventListener('focus', function () { activate(col); });
         col.addEventListener('click', function () { activate(col); });
       });
-      funnel.addEventListener('mouseleave', function () { if (!funnel.contains(document.activeElement)) activate(home); });
-      funnel.addEventListener('focusout', function (event) { if (!funnel.contains(event.relatedTarget)) activate(home); });
-      funnel._replace = function () { place(current); };   // called when the window is resized
+      funnel.addEventListener('mouseleave', function () { if (!keyboardFocusInside()) rest(); });
+      funnel.addEventListener('focusout', function (event) { if (!funnel.contains(event.relatedTarget)) rest(); });
+      funnel.addEventListener('keydown', function (event) { if (event.key === 'Escape') rest(); });
+      funnel._replace = function () { if (!tooltip.hidden) place(current); };   // called when the window is resized
 
-      activate(home);
+      rest();
     });
   }
 

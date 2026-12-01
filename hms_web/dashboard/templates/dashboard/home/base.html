@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static assets %}
 
 {% block title %}Home - HMS Dashboard{% endblock %}
 {% block body_class %}is-wide{% endblock %}
 {% block main_class %}page-wide{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/emergency.css' %}"><link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'css/dashboard.css' %}"><link rel="stylesheet" href="{% asset 'css/patients.css' %}"><link rel="stylesheet" href="{% asset 'css/emergency.css' %}"><link rel="stylesheet" href="{% asset 'css/home.css' %}">{% endblock %}
 
 {% block content %}
 <div class="page-head overview-head home-head">

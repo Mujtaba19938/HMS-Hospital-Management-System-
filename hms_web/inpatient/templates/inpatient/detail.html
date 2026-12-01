@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static assets %}
 
 {% block title %}{{ a.admission_id }} - HMS Dashboard{% endblock %}
-{% block styles %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/patients.css' %}"><link rel="stylesheet" href="{% static 'css/inpatient.css' %}">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'css/dashboard.css' %}"><link rel="stylesheet" href="{% asset 'css/patients.css' %}"><link rel="stylesheet" href="{% asset 'css/inpatient.css' %}">{% endblock %}
 
 {% block content %}
 <p class="crumb"><a href="{% url 'inpatient:admission-list' %}">&larr; All admissions</a></p>
