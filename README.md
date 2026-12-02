@@ -2,7 +2,7 @@
 
 A learning project that builds the same Hospital Management System twice, from one requirements document (PRD v1.0):
 
-1. **[`hms.ipynb`](hms.ipynb)**: a menu-driven console system in pure Python inside a Jupyter notebook. Data lives in memory, and each module is tested as it is built (437 tests).
+1. **[`hms.ipynb`](hms.ipynb)**: a menu-driven console system in pure Python inside a Jupyter notebook. Data lives in memory, and each module is tested as it is built (463 tests).
 2. **[`hms_web/`](hms_web/)**: a Django web app that moves the notebook's rules into a database, with an admin dashboard, reports, a page for every module and a home page for every role (581 tests).
 
 > **Fictional data only.** This is a practice project, not a real hospital system. Never enter real patient information. The demo passwords are deliberately simple.
@@ -14,8 +14,8 @@ Five roles (Admin, Receptionist, Doctor, Pharmacist, Patient), each limited to w
 | Module | Notebook | Web app |
 |--------|:--------:|:-------:|
 | Login, three-strike lockout, role checks | yes | yes |
-| Patients (register, search, edit, archive) | yes | yes |
-| Doctors and their working days and times | yes | admin site |
+| Patients (register, search, edit, archive) | yes, with CNIC | yes |
+| Doctors, their working days and times, and the conditions they treat (matched at booking) | yes | admin site |
 | Appointments (book, check in, complete, cancel, no-show, reschedule) | yes | yes |
 | Visit records and prescriptions | yes | admin site |
 | Admissions, beds and discharge with room charges | yes | yes |
